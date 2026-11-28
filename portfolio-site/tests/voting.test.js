@@ -9,7 +9,7 @@ const transcript = [{ elder: 'The Sage', content: 'Opening.' }, { elder: 'The An
 function setup(options) {
   const fake = fakeCouncilChat(options);
   const voting = loadWithMocks(api('_voting.js'), {
-    '../api/_openai': { chat: fake.chat, describeError: (e) => e.message },
+    '../api/_openai': { chat: fake.chat, describeError: (e) => e.message, DEFAULT_MODEL: 'gpt-6.1-terra' },
   });
   const run = (random = seededRandom(7)) =>
     voting.runVote({ model: 'm', question: 'Q?', participants, transcript, random });

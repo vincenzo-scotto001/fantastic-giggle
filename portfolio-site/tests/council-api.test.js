@@ -8,7 +8,7 @@ function setup(chatOptions) {
   const fake = fakeCouncilChat(chatOptions);
   const db = fakeSupabase();
   const handler = loadWithMocks(api('council.js'), {
-    '../api/_openai': { chat: fake.chat, describeError: (e) => e.message },
+    '../api/_openai': { chat: fake.chat, describeError: (e) => e.message, DEFAULT_MODEL: 'gpt-6.1-terra' },
     '../api/_supabase': { getSupabase: () => db.client },
   });
   let ipCounter = 0;
@@ -91,6 +91,9 @@ test('a full debate: 14 turns in order, then a real vote that awards exactly one
   assert.equal(saved.p_award, true);
   assert.equal(saved.p_question, 'Is a hot dog a sandwich?');
   assert.equal(db.state.points.get(v.winnerId), 1);
+
+  // every model call in the debate and the vote used gpt-6.1-terra
+  assert.deepEqual([...fake.calls.models], ['gpt-6.1-terra']);
 
   // replaying the same finished debate can't farm points
   const replay = await call('voting', { token: start.token, previousMessages: messages, transcriptMac: mac });

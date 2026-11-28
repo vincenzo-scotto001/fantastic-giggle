@@ -84,10 +84,11 @@ module.exports = {
 // closing statement and vote according to `ballotPlan(voterName, optionNames)`,
 // which returns the name to vote for (or anything else to spoil the ballot).
 function fakeCouncilChat({ ballotPlan = (voter, options) => options[0], failClosingFor = [], failBallotFor = [], failDebate = () => false } = {}) {
-  const calls = { debate: [], closing: [], ballots: [] };
+  const calls = { debate: [], closing: [], ballots: [], models: new Set() };
   const nameOf = (system) => (system.match(/^You are (.+?)\. Personality/) || [])[1];
 
-  const chat = async ({ messages, response_format }) => {
+  const chat = async ({ model, messages, response_format }) => {
+    calls.models.add(model);
     const me = nameOf(messages[0].content);
     const user = messages[1].content;
 

@@ -16,14 +16,14 @@
 //  - rate limited per visitor (CHAT_QUESTIONS_PER_IP_PER_10_MIN, default 30)
 const { Pinecone } = require('@pinecone-database/pinecone');
 const { waitUntil } = require('@vercel/functions');
-const { chat, embed, describeError } = require('./_openai');
+const { chat, embed, describeError, DEFAULT_MODEL } = require('./_openai');
 const { applyCors, readBody } = require('./_http');
 const { getSupabase } = require('./_supabase');
 const { getLeaderboard } = require('./_leaderboard');
 const { RATE_LIMITS, enforceRateLimits } = require('./_rate-limit');
 
 const MAX_INPUT_LENGTH = 1000;
-const CHAT_MODEL = 'gpt-4.1-nano';
+const CHAT_MODEL = process.env.CHAT_MODEL || DEFAULT_MODEL; // gpt-6.1-terra
 
 const SYSTEM_PROMPT = `
                 You are an assistant that answers questions based strictly on the provided context.
@@ -114,7 +114,7 @@ async function handleQuestion(req, res) {
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: enhancedPrompt },
       ],
-      max_tokens: 150,
+      max_tokens: 300,
     });
 
     // Log without delaying the response, but keep the function alive until done.

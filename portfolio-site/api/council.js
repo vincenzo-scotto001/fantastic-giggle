@@ -11,7 +11,7 @@
 // The token + transcript signature mean the browser can't choose the elders,
 // speak out of turn, edit what an elder said or replay a debate for points.
 const crypto = require('crypto');
-const { chat, describeError } = require('./_openai');
+const { chat, describeError, DEFAULT_MODEL } = require('./_openai');
 const { applyCors, readBody } = require('./_http');
 const { getElder, pickCouncil } = require('./_elders');
 const { recordDebate } = require('./_leaderboard');
@@ -20,7 +20,7 @@ const { createDebateToken, verifyDebateToken, transcriptMac, verifyTranscript } 
 const { RATE_LIMITS, enforceRateLimits } = require('./_rate-limit');
 const { runVote } = require('./_voting');
 
-const MODEL = process.env.COUNCIL_MODEL || 'gpt-4o-mini';
+const MODEL = process.env.COUNCIL_MODEL || DEFAULT_MODEL; // gpt-6.1-terra
 const ROUNDS = 2;
 const ACTIONS = new Set(['start', 'elderResponse', 'voting']);
 
@@ -201,7 +201,7 @@ async function handleElderResponse(data, res) {
           { role: 'user', content: userPrompt },
         ],
         temperature: 0.9,
-        max_tokens: 200,
+        max_tokens: 300,
       }),
       LIMITS.message
     );
