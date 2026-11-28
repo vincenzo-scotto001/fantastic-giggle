@@ -1,31 +1,28 @@
 // API endpoint for Council of Elders debates (POST /api/council).
 //
-// Actions: elderResponse | voting | summary
+// A debate is three kinds of request, all rate limited:
+//   start         -> the server picks 7 elders and their speaking order, and
+//                    returns a signed debate token
+//   elderResponse -> the next elder in order speaks (2 rounds); each reply comes
+//                    with a signature over the transcript so far
+//   voting        -> every elder gives a closing answer and votes for the best
+//                    one (see _voting.js); the winner gets one leaderboard point
 //
-// Changes vs. the previous version:
-//  - elders are resolved server-side by id (client-sent descriptions are ignored)
-//  - all inputs are validated and size-capped
-//  - upstream failures return 502 instead of a fake "canned" 200, so the client
-//    can retry / decide what to do
-//  - the winner returned by the judge is matched back to a real participant
-//    (a slightly different spelling used to mean "no winner, nothing shown")
-//  - the judge also writes the final summary, saving a whole round trip
-//  - the point is awarded here, on the server, only when a real vote happened
+// The token + transcript signature mean the browser can't choose the elders,
+// speak out of turn, edit what an elder said or replay a debate for points.
+const crypto = require('crypto');
 const { chat, describeError } = require('./_openai');
 const { applyCors, readBody } = require('./_http');
-const { getElder } = require('./_elders');
-const { awardPoint } = require('./_leaderboard');
-const {
-  LIMITS,
-  clampText,
-  cleanTranscript,
-  resolveParticipant,
-  sanitizeVotes,
-  pickRandom,
-} = require('./_council-utils');
+const { getElder, pickCouncil } = require('./_elders');
+const { recordDebate } = require('./_leaderboard');
+const { LIMITS, clampText, parseContents } = require('./_council-utils');
+const { createDebateToken, verifyDebateToken, transcriptMac, verifyTranscript } = require('./_tokens');
+const { RATE_LIMITS, enforceRateLimits } = require('./_rate-limit');
+const { runVote } = require('./_voting');
 
 const MODEL = process.env.COUNCIL_MODEL || 'gpt-4o-mini';
-const DEFAULT_REASONING = 'The council reached a decision through deliberation.';
+const ROUNDS = 2;
+const ACTIONS = new Set(['start', 'elderResponse', 'voting']);
 
 module.exports = async (req, res) => {
   applyCors(res);
@@ -42,16 +39,20 @@ module.exports = async (req, res) => {
   const { action, data } = readBody(req);
   const payload = data && typeof data === 'object' ? data : {};
 
+  if (!ACTIONS.has(action)) {
+    return res.status(400).json({ error: 'Invalid action' });
+  }
+
   try {
+    if (!(await enforceRateLimits(req, res, [RATE_LIMITS.councilCallsPerIp]))) return undefined;
+
     switch (action) {
+      case 'start':
+        return await handleStart(payload, req, res);
       case 'elderResponse':
         return await handleElderResponse(payload, res);
-      case 'voting':
-        return await handleVoting(payload, res);
-      case 'summary':
-        return await handleSummary(payload, res);
       default:
-        return res.status(400).json({ error: 'Invalid action' });
+        return await handleVoting(payload, req, res);
     }
   } catch (error) {
     console.error('Council API Error:', error);
@@ -59,26 +60,93 @@ module.exports = async (req, res) => {
   }
 };
 
-function badRequest(res, message) {
-  return res.status(400).json({ error: message });
+function badRequest(res, message, status = 400) {
+  return res.status(status).json({ error: message });
 }
 
-function formatTranscript(messages, separator) {
-  return messages.map((m) => `${m.elder}: ${m.content}`).join(separator);
+const publicElder = ({ id, name }) => ({ id, name });
+
+// ---------------------------------------------------------------------------
+// start
+// ---------------------------------------------------------------------------
+async function handleStart(data, req, res) {
+  const question = clampText(data.question, LIMITS.question);
+  if (!question) return badRequest(res, 'A question is required');
+
+  // Per-visitor limit first, so one visitor can't burn the site-wide budget.
+  const allowed = await enforceRateLimits(req, res, [RATE_LIMITS.debatesPerIp, RATE_LIMITS.debatesGlobal]);
+  if (!allowed) return undefined;
+
+  const council = pickCouncil();
+  const id = crypto.randomUUID();
+  const token = createDebateToken({ id, question, order: council.map((e) => e.id) });
+
+  return res.status(200).json({
+    debateId: id,
+    token,
+    elders: council.map(publicElder),
+    rounds: ROUNDS,
+    turns: council.length * ROUNDS,
+  });
+}
+
+// Validates the token and the transcript the client sent back.
+// Returns { debate, council, contents } or sends a 400 and returns null.
+function loadDebate(data, res) {
+  const debate = verifyDebateToken(data.token);
+  if (!debate) {
+    badRequest(res, 'This debate has expired or is invalid. Please ask again.');
+    return null;
+  }
+
+  const council = debate.o.map(getElder);
+  if (council.some((elder) => !elder)) {
+    badRequest(res, 'This debate has expired or is invalid. Please ask again.');
+    return null;
+  }
+
+  const contents = parseContents(data.previousMessages, council.length * ROUNDS);
+  if (!contents) {
+    badRequest(res, 'Invalid debate transcript');
+    return null;
+  }
+  if (contents.length && !verifyTranscript(debate.id, contents, data.transcriptMac)) {
+    badRequest(res, 'The debate transcript does not match');
+    return null;
+  }
+
+  return { debate, council, contents };
+}
+
+// Speaker of each message is implied by the speaking order in the token.
+function buildTranscript(council, contents) {
+  return contents.map((content, i) => {
+    const elder = council[i % council.length];
+    return { elderId: elder.id, elder: elder.name, content };
+  });
 }
 
 // ---------------------------------------------------------------------------
 // elderResponse
 // ---------------------------------------------------------------------------
 async function handleElderResponse(data, res) {
-  const elder = getElder(data.elder && data.elder.id);
-  if (!elder) return badRequest(res, 'Unknown elder');
+  const loaded = loadDebate(data, res);
+  if (!loaded) return undefined;
+  const { debate, council, contents } = loaded;
 
-  const question = clampText(data.question, LIMITS.question);
-  if (!question) return badRequest(res, 'A question is required');
+  const turn = contents.length;
+  if (turn >= council.length * ROUNDS) return badRequest(res, 'The debate is already over');
 
-  const previousMessages = cleanTranscript(data.previousMessages);
-  const round = Number(data.round) > 0 ? 1 : 0;
+  const elder = council[turn % council.length];
+  const requestedId = data.elder && data.elder.id;
+  if (requestedId !== undefined && requestedId !== null && Number(requestedId) !== elder.id) {
+    return badRequest(res, "It is not this elder's turn", 409);
+  }
+
+  const round = Math.floor(turn / council.length);
+  const question = debate.q;
+  const previousMessages = buildTranscript(council, contents);
+  const transcriptText = previousMessages.map((m) => `${m.elder}: ${m.content}`).join('\n\n');
 
   const systemPrompt = `You are ${elder.name}. Personality: ${elder.description}
 
@@ -94,19 +162,17 @@ async function handleElderResponse(data, res) {
 
   Maximum 2-3 sentences. Be punchy.`;
 
-  const isFirstSpeaker = previousMessages.length === 0;
-  const lastMessage = previousMessages[previousMessages.length - 1];
-
   let userPrompt;
-  if (isFirstSpeaker) {
+  if (turn === 0) {
     userPrompt = `The council convenes to debate: "${question}"
 
   Open the debate. State your position with conviction. Be bold and stake out clear ground that other elders can attack. 2-3 sentences.`;
   } else if (round === 0) {
+    const lastMessage = previousMessages[previousMessages.length - 1];
     userPrompt = `The council is debating: "${question}"
 
   So far in the debate:
-  ${formatTranscript(previousMessages, '\n\n')}
+  ${transcriptText}
 
   ${lastMessage.elder} just said: "${lastMessage.content}"
 
@@ -120,162 +186,79 @@ async function handleElderResponse(data, res) {
     userPrompt = `The council is debating: "${question}"
 
   This is round 2. The debate so far:
-  ${formatTranscript(previousMessages, '\n\n')}
+  ${transcriptText}
 
   Pick the elder you most disagree with and tear into their argument by name. Or, if you've changed your mind because of someone, say who convinced you and why the others are still wrong. No fence-sitting. 2-3 sentences.`;
   }
 
+  let response = '';
   try {
-    const response = await chat({
-      model: MODEL,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      temperature: 0.9,
-      max_tokens: 200,
-    });
-    return res.status(200).json({ response });
+    response = clampText(
+      await chat({
+        model: MODEL,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        temperature: 0.9,
+        max_tokens: 200,
+      }),
+      LIMITS.message
+    );
   } catch (error) {
     console.error('Error generating elder response:', describeError(error));
-    return res.status(502).json({ error: 'Elder response unavailable' });
   }
+
+  // If the model failed, the elder "passes" with a stock line. It is signed like
+  // any other message, so the debate can carry on.
+  const degraded = !response;
+  if (degraded) {
+    response = `As ${elder.name}, I believe we need to carefully consider all aspects of this question.`;
+  }
+
+  return res.status(200).json({
+    response,
+    transcriptMac: transcriptMac(debate.id, [...contents, response]),
+    elderId: elder.id,
+    turn,
+    round,
+    degraded,
+  });
 }
 
 // ---------------------------------------------------------------------------
 // voting
 // ---------------------------------------------------------------------------
-async function handleVoting(data, res) {
-  const question = clampText(data.question, LIMITS.question);
-  if (!question) return badRequest(res, 'A question is required');
+async function handleVoting(data, req, res) {
+  const loaded = loadDebate(data, res);
+  if (!loaded) return undefined;
+  const { debate, council, contents } = loaded;
 
-  // Resolve participants by id (deduplicated), ignoring any client-sent text.
-  const participants = [];
-  for (const entry of Array.isArray(data.elders) ? data.elders : []) {
-    const elder = getElder(entry && entry.id);
-    if (elder && !participants.some((p) => p.id === elder.id)) participants.push(elder);
-  }
-  if (
-    participants.length < LIMITS.minParticipants ||
-    participants.length > LIMITS.maxParticipants
-  ) {
-    return badRequest(res, 'Invalid list of elders');
+  if (contents.length !== council.length * ROUNDS) {
+    return badRequest(res, 'The debate is not finished yet');
   }
 
-  const transcript = cleanTranscript(data.debateMessages);
-  if (!transcript.length) return badRequest(res, 'The debate transcript is empty');
+  const allowed = await enforceRateLimits(req, res, [RATE_LIMITS.votesPerIp, RATE_LIMITS.votesGlobal]);
+  if (!allowed) return undefined;
 
-  const names = participants.map((p) => p.name);
-
-  const votingPrompt = `
-    Based on the debate about "${question}", which elder provided the most compelling answer?
-
-    The elders who took part: ${names.join(', ')}.
-
-    Debate summary:
-    ${formatTranscript(transcript, '\n')}
-
-    Analyze each elder's argument and determine which one presented the strongest case.
-    Consider factors like logic, evidence, persuasiveness, and addressing the core question.
-    The winner MUST be exactly one of the elders listed above, spelled exactly as listed.
-
-    Respond with a JSON object in this exact format:
-    {
-      "winner": "Elder Name",
-      "votes": {
-        "Elder Name": ["Supporting Elder 1", "Supporting Elder 2"]
-      },
-      "reasoning": "Brief explanation of why this elder won",
-      "summary": "A 2-3 sentence final answer to the question, written from the perspective of the winning elder"
-    }
-  `;
-
-  let parsed = null;
-  try {
-    const content = await chat({
-      model: MODEL,
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are an impartial judge analyzing a debate between council elders. Always respond with valid JSON.',
-        },
-        { role: 'user', content: votingPrompt },
-      ],
-      temperature: 0.3,
-      max_tokens: 700,
-      response_format: { type: 'json_object' },
-    });
-    parsed = JSON.parse(content);
-  } catch (error) {
-    console.error('Error conducting voting:', describeError(error));
-  }
-
-  const judged = parsed && typeof parsed === 'object' ? resolveParticipant(parsed.winner, participants) : null;
-
-  // The judge failed or named someone who isn't in the room: still give the
-  // user a result, but flag it and do NOT award a leaderboard point for it.
-  if (!judged) {
-    const fallbackWinner = pickRandom(participants);
-    return res.status(200).json({
-      winner: fallbackWinner.name,
-      winnerId: fallbackWinner.id,
-      reasoning: DEFAULT_REASONING,
-      votes: {},
-      summary: '',
-      fallback: true,
-      pointsAwarded: false,
-    });
-  }
+  const transcript = buildTranscript(council, contents);
+  const result = await runVote({ model: MODEL, question: debate.q, participants: council, transcript });
 
   let pointsAwarded = false;
   try {
-    await awardPoint(judged);
-    pointsAwarded = true;
-  } catch (error) {
-    console.error('Error awarding point:', error && (error.message || error));
-  }
-
-  return res.status(200).json({
-    winner: judged.name,
-    winnerId: judged.id,
-    votes: sanitizeVotes(parsed.votes, participants),
-    reasoning: clampText(parsed.reasoning, 600) || DEFAULT_REASONING,
-    summary: clampText(parsed.summary, 800),
-    fallback: false,
-    pointsAwarded,
-  });
-}
-
-// ---------------------------------------------------------------------------
-// summary (kept for compatibility; `voting` now returns a summary itself)
-// ---------------------------------------------------------------------------
-async function handleSummary(data, res) {
-  const question = clampText(data.question, LIMITS.question);
-  const winner = clampText(data.winner, LIMITS.speakerName);
-  const reasoning = clampText(data.reasoning, 600);
-  if (!question || !winner) return badRequest(res, 'A question and winner are required');
-
-  const summaryPrompt = `
-    Summarize the Council of Elders' decision on the question: "${question}"
-
-    The winning perspective came from ${winner}.
-    Reasoning: ${reasoning}
-
-    Provide a 2-3 sentence summary of the council's final answer to the question,
-    written from the perspective of ${winner}.
-  `;
-
-  try {
-    const summary = await chat({
-      model: MODEL,
-      messages: [{ role: 'user', content: summaryPrompt }],
-      temperature: 0.7,
-      max_tokens: 150,
+    pointsAwarded = await recordDebate({
+      id: debate.id,
+      question: debate.q,
+      participants: council,
+      transcript,
+      closings: result.closings,
+      ballots: result.ballots,
+      winner: getElder(result.winnerId),
+      award: !result.fallback,
     });
-    return res.status(200).json({ summary });
   } catch (error) {
-    console.error('Error generating summary:', describeError(error));
-    return res.status(502).json({ error: 'Summary unavailable' });
+    console.error('Error saving debate result:', (error && error.message) || error);
   }
+
+  return res.status(200).json({ ...result, debateId: debate.id, pointsAwarded });
 }

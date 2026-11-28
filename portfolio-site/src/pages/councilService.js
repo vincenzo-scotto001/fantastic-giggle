@@ -1,37 +1,41 @@
-// councilService.js - Runs a Council of Elders debate against the backend API.
+// councilService.js - Runs a Council of Elders debate against /api/council.
 //
-// Changes vs. the previous version:
-//  - the "typing..." pause now runs AT THE SAME TIME as the model call instead of
-//    before it, so each turn takes max(pause, API latency) rather than the sum
-//  - the voting call overlaps the "deliberating" pause the same way
-//  - uniform Fisher-Yates shuffle (the old `sort(() => Math.random() - 0.5)` is
-//    biased, which skews both who gets picked and who speaks first)
-//  - cancellable via AbortSignal, so leaving the page stops the debate (and the
-//    billable API calls) instead of letting it run on in the background
-//  - one retry per elder turn before falling back to a canned line
-//  - `onDebateComplete` is awaited, so its errors reach the caller's try/catch
-//  - removed unused prompt-building helpers (prompts live in api/council.js)
+// Flow: start (server picks the 7 elders and their order, returns a signed
+// debate token) -> one turn per elder per round, each passing back the
+// transcript signature -> voting (every elder gives a closing answer and votes).
+//
+//  - the "typing..." pause runs at the same time as the model call, so a turn
+//    takes max(pause, API latency) rather than the sum
+//  - cancellable via AbortSignal (leaving the page stops further API calls)
+//  - one retry per turn; `onDebateComplete` is awaited so its errors propagate
 
 // All times in milliseconds. Tweak here to change the feel of the debate.
 export const PACING = {
   opening: 1500, // pause after the "Council convenes" message
   typingMin: 1500, // minimum "typing..." time per turn
   typingJitter: 1500, // random extra typing time (0..jitter)
-  afterSpeak: 600, // pause after an elder's message appears (was 1000)
+  afterSpeak: 600, // pause after an elder's message appears
   deliberating: 2000, // minimum "deliberating" time before the verdict
-  reveal: 700, // pause before the results appear (was 1000)
+  reveal: 700, // pause before the results appear
 };
 
-const DEFAULT_REASONING = 'The council reached a decision through deliberation.';
+const FALLBACK_REASONING =
+  'The council could not complete its vote, so the chair picked an answer. No point was awarded.';
 
-// Unbiased shuffle; returns a new array.
-export function shuffle(list, random = Math.random) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+export class RateLimitError extends Error {
+  constructor(message, retryAfter) {
+    super(message || 'The Council needs a breather. Please try again in a few minutes.');
+    this.name = 'RateLimitError';
+    this.retryAfter = retryAfter;
   }
-  return copy;
+}
+
+// A turn could not be completed, so the (signed) debate can't continue.
+export class DebateInterruptedError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'DebateInterruptedError';
+  }
 }
 
 function abortError() {
@@ -43,6 +47,8 @@ function abortError() {
 export function isAbortError(error) {
   return Boolean(error) && error.name === 'AbortError';
 }
+
+const isRateLimitError = (error) => Boolean(error) && error.name === 'RateLimitError';
 
 // setTimeout as a promise that rejects if the signal aborts.
 function delay(ms, signal) {
@@ -63,10 +69,6 @@ function delay(ms, signal) {
   });
 }
 
-// The server looks elders up by id and owns their personalities, so only
-// identifying fields are sent.
-const toApiElder = ({ id, name }) => ({ id, name });
-
 class CouncilDebateService {
   constructor({ apiUrl = '/api/council', pacing = {} } = {}) {
     this.apiUrl = apiUrl;
@@ -81,65 +83,87 @@ class CouncilDebateService {
       signal,
     });
 
+    if (response.status === 429) {
+      const body = await response.json().catch(() => ({}));
+      throw new RateLimitError(body.message, body.retryAfter);
+    }
     if (!response.ok) {
-      throw new Error(`${action} request failed (${response.status})`);
+      const error = new Error(`${action} request failed (${response.status})`);
+      error.status = response.status;
+      throw error;
     }
     return response.json();
   }
 
-  // Get a single elder's response via API (one retry, then a canned line).
-  async getElderResponse(elder, question, previousMessages, round, signal) {
+  // Ask the server to convene a council. Returns { token, elders, turns }.
+  async startDebate(question, signal) {
+    const council = await this.post('start', { question }, signal);
+    if (!council || typeof council.token !== 'string' || !Array.isArray(council.elders) || council.elders.length < 2) {
+      throw new Error('Invalid response when starting the debate');
+    }
+    return council;
+  }
+
+  // One elder's turn (one retry). Returns { response, transcriptMac }.
+  async takeTurn({ token, elder, previousMessages, transcriptMac }, signal) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const data = await this.post(
           'elderResponse',
-          { elder: toApiElder(elder), question, previousMessages, round },
+          { token, elder: { id: elder.id }, previousMessages, transcriptMac },
           signal
         );
-        if (data && typeof data.response === 'string' && data.response.trim()) {
-          return data.response;
+        if (data && typeof data.response === 'string' && data.response && typeof data.transcriptMac === 'string') {
+          return data;
         }
         throw new Error('Empty response');
       } catch (error) {
-        if (isAbortError(error)) throw error;
+        if (isAbortError(error) || isRateLimitError(error)) throw error;
         console.error(`Error getting response for ${elder.name} (attempt ${attempt + 1}):`, error);
+        if (error.status >= 400 && error.status < 500) break; // retrying won't help
       }
     }
-    return `As ${elder.name}, I believe we need to carefully consider all aspects of this question.`;
+    throw new DebateInterruptedError(`${elder.name} could not take their turn.`);
   }
 
-  // Orchestrate the full debate. Pass an AbortSignal as the 4th argument to cancel.
-  async orchestrateDebate(question, selectedElders, callbacks, signal) {
-    const { onElderTyping, onElderSpeak, onSystemMessage, onDebateComplete } = callbacks;
+  // Orchestrate the full debate. Pass an AbortSignal as the 3rd argument to cancel.
+  async orchestrateDebate(question, callbacks, signal) {
+    const { onCouncilSelected, onElderTyping, onElderSpeak, onSystemMessage, onDebateComplete } = callbacks;
     const pacing = this.pacing;
-    const debateMessages = [];
-    const speakingOrder = this.determineSpeakingOrder(selectedElders);
+
+    const council = await this.startDebate(question, signal);
+    const { elders, token } = council;
+    const turns = council.turns || elders.length * 2;
+    if (onCouncilSelected) onCouncilSelected(elders);
 
     onSystemMessage(`The Council convenes to discuss: "${question}"`);
     await delay(pacing.opening, signal);
 
-    for (let round = 0; round < 2; round++) {
-      for (const elder of speakingOrder) {
-        onElderTyping(elder);
+    const debateMessages = [];
+    let transcriptMac = '';
 
-        const typingTime = pacing.typingMin + Math.random() * pacing.typingJitter;
+    for (let turn = 0; turn < turns; turn++) {
+      const elder = elders[turn % elders.length];
+      onElderTyping(elder);
 
-        // Ask the model while the typing indicator is already showing.
-        const [response] = await Promise.all([
-          this.getElderResponse(elder, question, debateMessages, round, signal),
-          delay(typingTime, signal),
-        ]);
+      const typingTime = pacing.typingMin + Math.random() * pacing.typingJitter;
 
-        onElderSpeak(elder, response);
-        debateMessages.push({ elder: elder.name, content: response });
+      // Ask the model while the typing indicator is already showing.
+      const [reply] = await Promise.all([
+        this.takeTurn({ token, elder, previousMessages: debateMessages, transcriptMac }, signal),
+        delay(typingTime, signal),
+      ]);
 
-        await delay(pacing.afterSpeak, signal);
-      }
+      onElderSpeak(elder, reply.response);
+      debateMessages.push({ elderId: elder.id, elder: elder.name, content: reply.response });
+      transcriptMac = reply.transcriptMac;
+
+      await delay(pacing.afterSpeak, signal);
     }
 
-    onSystemMessage('The Council is deliberating...');
+    onSystemMessage('The elders give their final answers and cast their votes...');
     const [votingResult] = await Promise.all([
-      this.conductVoting(question, selectedElders, debateMessages, signal),
+      this.conductVoting({ token, debateMessages, transcriptMac, elders }, signal),
       delay(pacing.deliberating, signal),
     ]);
 
@@ -149,27 +173,21 @@ class CouncilDebateService {
     await onDebateComplete(votingResult);
   }
 
-  // Random speaking order.
-  determineSpeakingOrder(elders) {
-    return shuffle(elders);
-  }
-
-  // Conduct voting among elders via API. The server also awards the leaderboard
-  // point (`pointsAwarded`) and returns a final-answer `summary`.
-  async conductVoting(question, elders, debateMessages, signal) {
+  // Every elder gives a closing answer and votes; the server tallies, awards the
+  // point and returns the winning answer as `summary`.
+  async conductVoting({ token, debateMessages, transcriptMac, elders }, signal) {
     try {
       const votingResult = await this.post(
         'voting',
-        { question, elders: elders.map(toApiElder), debateMessages },
+        { token, previousMessages: debateMessages, transcriptMac },
         signal
       );
-
       if (!votingResult || !votingResult.winner) {
         throw new Error('Voting returned no winner');
       }
       return votingResult;
     } catch (error) {
-      if (isAbortError(error)) throw error;
+      if (isAbortError(error) || isRateLimitError(error)) throw error;
       console.error('Error conducting voting:', error);
 
       // Still show the user a result, but never award a point for it.
@@ -177,28 +195,12 @@ class CouncilDebateService {
       return {
         winner: randomWinner.name,
         winnerId: randomWinner.id,
-        reasoning: DEFAULT_REASONING,
+        reasoning: FALLBACK_REASONING,
         votes: {},
         summary: '',
         fallback: true,
         pointsAwarded: false,
       };
-    }
-  }
-
-  // Generate a summary of the debate outcome via API (only needed when the
-  // voting response did not already include one).
-  async generateDebateSummary(question, winner, reasoning, signal) {
-    try {
-      const data = await this.post('summary', { question, winner, reasoning }, signal);
-      if (data && typeof data.summary === 'string' && data.summary.trim()) {
-        return data.summary;
-      }
-      throw new Error('Empty summary');
-    } catch (error) {
-      if (isAbortError(error)) throw error;
-      console.error('Error generating summary:', error);
-      return `The council has spoken. ${winner} presented the winning argument.`;
     }
   }
 }

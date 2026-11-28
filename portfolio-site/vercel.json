@@ -1,7 +1,14 @@
 {
   "version": 2,
+  "functions": {
+    "api/council.js": { "maxDuration": 60 }
+  },
+  "crons": [
+    { "path": "/api/keepalive", "schedule": "23 14 * * *" }
+  ],
   "routes": [
     { "src": "/api/council", "dest": "/api/council.js" },
+    { "src": "/api/keepalive", "dest": "/api/keepalive.js" },
     { "src": "/api", "dest": "/api/index_2.js" },
     { "handle": "filesystem" },
     { "src": "/(.*)", "dest": "/index.html" }

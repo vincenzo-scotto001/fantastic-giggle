@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import CouncilDebateService, { shuffle, isAbortError } from '../pages/councilService';
-import { ELDERS, ELDERS_PER_DEBATE } from '../data/elders';
+import CouncilDebateService, { isAbortError } from '../pages/councilService';
+import { ELDERS } from '../data/elders';
 import '../styles/CouncilOfElders.css';
 
 const LEADERBOARD_POLL_MS = 30000;
@@ -121,16 +121,23 @@ const CouncilOfEldersWithAPI = () => {
       setElapsedTime((prev) => prev + 1);
     }, 1000);
 
-    // Randomly select the elders for this debate
-    const selected = shuffle(eldersList).slice(0, ELDERS_PER_DEBATE);
-    setSelectedElders(selected);
+    const addSystemMessage = (message) => {
+      setDebateMessages((prev) => [...prev, { type: 'system', content: message, timestamp: new Date() }]);
+    };
+
+    // The server picks this debate's elders and tells us via onCouncilSelected.
+    setSelectedElders([]);
+    let council = [];
 
     try {
       // Orchestrate the debate
       await debateService.orchestrateDebate(
         asked,
-        selected,
         {
+          onCouncilSelected: (elders) => {
+            council = elders;
+            setSelectedElders(elders);
+          },
           onElderTyping: (elder) => {
             setTypingElder(elder);
           },
@@ -141,34 +148,21 @@ const CouncilOfEldersWithAPI = () => {
               { type: 'elder', elder: elder, content: message, timestamp: new Date() },
             ]);
           },
-          onSystemMessage: (message) => {
-            setDebateMessages((prev) => [
-              ...prev,
-              { type: 'system', content: message, timestamp: new Date() },
-            ]);
-          },
+          onSystemMessage: addSystemMessage,
           onDebateComplete: async (votingResult) => {
             stopTimer();
             setVotingDetails(votingResult);
 
             // The server already awarded the point; match the winner to a participant.
             const winner =
-              selected.find((e) => e.id === votingResult.winnerId) ||
-              selected.find((e) => e.name === votingResult.winner);
+              council.find((e) => e.id === votingResult.winnerId) ||
+              council.find((e) => e.name === votingResult.winner);
             if (!winner) return;
 
-            // The verdict call already includes the final answer; only fall back
-            // to a separate summary request if it didn't.
-            const summary =
-              votingResult.summary ||
-              (await debateService.generateDebateSummary(
-                asked,
-                winner.name,
-                votingResult.reasoning,
-                controller.signal
-              ));
-
-            setFinalAnswer(summary);
+            // The winning elder's closing answer is the answer to the question.
+            setFinalAnswer(
+              votingResult.summary || `The council has spoken. ${winner.name} presented the winning argument.`
+            );
             setWinningAnswer(winner);
             setPointsAwarded(Boolean(votingResult.pointsAwarded));
             setShowResults(true);
@@ -180,7 +174,13 @@ const CouncilOfEldersWithAPI = () => {
         controller.signal
       );
     } catch (error) {
-      if (!isAbortError(error)) {
+      if (isAbortError(error)) {
+        // page was left; nothing to show
+      } else if (error.name === 'RateLimitError') {
+        addSystemMessage(error.message);
+      } else if (error.name === 'DebateInterruptedError') {
+        addSystemMessage('The debate was interrupted: one of the elders lost their voice. Please ask again.');
+      } else {
         console.error('Debate error:', error);
         alert('An error occurred during the debate. Please try again.');
       }
@@ -319,9 +319,14 @@ const CouncilOfEldersWithAPI = () => {
             <div className="debate-results">
               <h3>Council Decision</h3>
               <p>The winning argument was presented by <strong>{winningAnswer.name}</strong></p>
-              {votingDetails && votingDetails.votes && votingDetails.votes[winningAnswer.name] && (
+              {votingDetails && (votingDetails.reasoning || votingDetails.votes?.[winningAnswer.name]) && (
                 <p className="voting-details">
-                  Supported by: <strong>{votingDetails.votes[winningAnswer.name].join(', ')}</strong>
+                  {votingDetails.reasoning}
+                  {votingDetails.votes?.[winningAnswer.name] && (
+                    <>
+                      {' '}Supported by: <strong>{votingDetails.votes[winningAnswer.name].join(', ')}</strong>
+                    </>
+                  )}
                 </p>
               )}
               {finalAnswer && (
