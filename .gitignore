@@ -9,3 +9,6 @@ node_modules
 
 *.xlsx
 *.csv
+
+# python bytecode
+__pycache__/
