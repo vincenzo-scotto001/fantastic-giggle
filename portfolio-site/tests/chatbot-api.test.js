@@ -15,6 +15,7 @@ function setup({ matches = [{ metadata: { text: 'Vincenzo likes data.' } }] } = 
       embed: async () => [0.1, 0.2],
       chat: async (args) => { calls.chat.push(args); return 'He is a data scientist.'; },
       describeError: (e) => e.message,
+      DEFAULT_MODEL: 'gpt-6.1-terra',
     },
     '../api/_supabase': { getSupabase: () => db.client },
   });
@@ -44,6 +45,7 @@ test('POST answers using retrieved context and logs the interaction', async () =
   assert.equal(res.statusCode, 200);
   assert.deepEqual(res.body, { result: 'He is a data scientist.' });
   assert.match(calls.chat[0].messages[1].content, /Context:\nVincenzo likes data\./);
+  assert.equal(calls.chat[0].model, 'gpt-6.1-terra');
   await new Promise((r) => setImmediate(r)); // let the background log settle
   const logged = db.state.inserts.filter((i) => i.table === 'Questions_and_Answers');
   assert.equal(logged.length, 1);

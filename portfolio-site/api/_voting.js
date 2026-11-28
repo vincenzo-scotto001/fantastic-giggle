@@ -48,7 +48,7 @@ No attacks on other elders this time and no hedging.`,
         },
       ],
       temperature: 0.8,
-      max_tokens: 180,
+      max_tokens: 300,
     });
     return clampText(answer, LIMITS.message) || null;
   } catch (error) {
@@ -84,7 +84,7 @@ Respond with JSON only, in this format: {"choice": "<letter>", "reason": "<one s
         },
       ],
       temperature: 0.4,
-      max_tokens: 120,
+      max_tokens: 200,
       response_format: { type: 'json_object' },
     });
 
