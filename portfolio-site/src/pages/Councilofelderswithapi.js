@@ -1,46 +1,19 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import CouncilDebateService from '../pages/councilService';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import CouncilDebateService, { shuffle, isAbortError } from '../pages/councilService';
+import { ELDERS, ELDERS_PER_DEBATE } from '../data/elders';
 import '../styles/CouncilOfElders.css';
 
-const CouncilOfEldersWithAPI = () => {
-  // Elder data with personalities
-  const elders = [
-    { id: 1, name: "The Gambler", description: "Impulsive risk-taker who treats life like a game of chance, always betting on long shots and chasing the thrill of uncertainty", points: 0 },
-    { id: 2, name: "The Liar", description: "Compulsive storyteller who embellishes truth into fiction, creates elaborate tales to seem more interesting or escape accountability", points: 0 },
-    { id: 3, name: "The Contrarian", description: "Automatically opposes popular opinion just to be different, finds satisfaction in playing devil's advocate even when they secretly agree", points: 0 },
-    { id: 4, name: "The Hoarder", description: "Obsessive collector who can't let anything go, surrounds themselves with objects 'just in case' and finds comfort in accumulation", points: 0 },
-    { id: 5, name: "The Conspiracy Theorist", description: "Sees hidden patterns and secret agendas everywhere, connects unrelated dots into elaborate explanations that 'they' don't want you to know", points: 0 },
-    { id: 6, name: "The Hypochondriac", description: "Constantly convinced they're developing some rare disease, interprets every minor symptom as evidence of serious illness", points: 0 },
-    { id: 7, name: "The Name-Dropper", description: "Casually mentions famous people or exclusive experiences to impress others, derives self-worth from proximity to status", points: 0 },
-    { id: 8, name: "The Doomsayer", description: "Always predicting the worst possible outcome, finds strange comfort in catastrophic thinking and saying 'I told you so'", points: 0 },
-    { id: 9, name: "The Peter Pan", description: "Refuses to embrace adult responsibilities, clings to youthful habits and dreams while avoiding commitment or serious planning", points: 0 },
-    { id: 10, name: "The Adventurer", description: "Spontaneous, energetic, always seeking new experiences and thrives on excitement and unpredictability", points: 0 },
-    { id: 11, name: "The Nurturer", description: "Warm, empathetic, finds fulfillment in caring for others and creating harmony in relationships", points: 0 },
-    { id: 12, name: "The Analyst", description: "Logical, systematic, enjoys solving complex problems through careful observation and reasoning", points: 0 },
-    { id: 13, name: "The Visionary", description: "Imaginative, forward-thinking, constantly generating innovative ideas and seeing possibilities others miss", points: 0 },
-    { id: 14, name: "The Perfectionist", description: "Detail-oriented, disciplined, holds high standards and strives for excellence in everything", points: 0 },
-    { id: 15, name: "The Diplomat", description: "Tactful, accommodating, skilled at mediating conflicts and finding common ground between different viewpoints", points: 0 },
-    { id: 16, name: "The Leader", description: "Confident, decisive, naturally takes charge and motivates others toward shared goals", points: 0 },
-    { id: 17, name: "The Entertainer", description: "Charismatic, expressive, loves being the center of attention and making people laugh", points: 0 },
-    { id: 18, name: "The Loyalist", description: "Dependable, security-conscious, deeply values trust and commitment in relationships", points: 0 },
-    { id: 19, name: "The Free Spirit", description: "Unconventional, independent, resists conformity and follows their own unique path", points: 0 },
-    { id: 20, name: "The Protector", description: "Responsible, practical, takes pride in maintaining stability and looking after loved ones", points: 0 },
-    { id: 21, name: "The Skeptic", description: "Questioning, vigilant, challenges assumptions and looks for underlying motives", points: 0 },
-    { id: 22, name: "The Optimist", description: "Positive, resilient, sees opportunities in setbacks and maintains hope even in difficult times", points: 0 },
-    { id: 23, name: "The Achiever", description: "Ambitious, competitive, measures self-worth through accomplishments and recognition", points: 0 },
-    { id: 24, name: "The Philosopher", description: "Introspective, contemplative, drawn to exploring life's deeper meanings and abstract concepts", points: 0 },
-    { id: 25, name: "The Traditionalist", description: "Principled, organized, respects established rules and values continuity with the past", points: 0 },
-    { id: 26, name: "The Peacemaker", description: "Easygoing, receptive, avoids confrontation and prefers to go with the flow", points: 0 },
-    { id: 27, name: "The Advocate", description: "Passionate, idealistic, fights for causes they believe in and champions the underrepresented", points: 0 },
-    { id: 28, name: "The Artisan", description: "Creative, hands-on, expresses themselves through crafting, building, or artistic pursuits", points: 0 },
-    { id: 29, name: "The Sage", description: "Wise, experienced, offers thoughtful counsel drawn from years of observation and reflection", points: 0 }
-  ];
+const LEADERBOARD_POLL_MS = 30000;
 
+// Highest points first; ties broken alphabetically so the order is stable.
+const byPointsThenName = (a, b) => b.points - a.points || a.name.localeCompare(b.name);
+
+const CouncilOfEldersWithAPI = () => {
   // Initialize debate service
   const [debateService] = useState(() => new CouncilDebateService());
 
   // State management
-  const [eldersList, setEldersList] = useState(elders);
+  const [eldersList, setEldersList] = useState(ELDERS);
   const [question, setQuestion] = useState('');
   const [debateMessages, setDebateMessages] = useState([]);
   const [selectedElders, setSelectedElders] = useState([]);
@@ -49,107 +22,113 @@ const CouncilOfEldersWithAPI = () => {
   const [showResults, setShowResults] = useState(false);
   const [winningAnswer, setWinningAnswer] = useState(null);
   const [finalAnswer, setFinalAnswer] = useState('');
-  const [leaderboard, setLeaderboard] = useState([]);
+  const [pointsAwarded, setPointsAwarded] = useState(false);
   const [elapsedTime, setElapsedTime] = useState(0);
   const [votingDetails, setVotingDetails] = useState(null);
   const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState(true);
-  
+
   // Collapsible state
   const [eldersCollapsed, setEldersCollapsed] = useState(true);
   const [leaderboardCollapsed, setLeaderboardCollapsed] = useState(true);
-  
+
   const debateContainerRef = useRef(null);
   const timerIntervalRef = useRef(null);
+  const abortRef = useRef(null); // non-null while a debate is running
 
-  const fetchLeaderboard = useCallback(async () => {
-    setIsLoadingLeaderboard(true);
+  // The leaderboard is just the elders sorted by points - no separate state to keep in sync.
+  const leaderboard = useMemo(() => [...eldersList].sort(byPointsThenName), [eldersList]);
+
+  const fetchLeaderboard = useCallback(async (signal) => {
     try {
-      const response = await fetch('/api?action=getLeaderboard');
+      const response = await fetch('/api?action=getLeaderboard', { signal });
+      if (!response.ok) throw new Error(`Leaderboard request failed (${response.status})`);
       const data = await response.json();
 
-      if (data.elders) {
-        setEldersList(prevElders => {
-          const merged = prevElders.map(elder => {
-            const supabaseElder = data.elders.find(e => e.id === elder.id);
-            return {
-              ...elder,
-              points: supabaseElder ? supabaseElder.points : 0,
-            };
-          });
-          setLeaderboard([...merged].sort((a, b) => b.points - a.points));
-          return merged;
-        });
+      if (Array.isArray(data.elders)) {
+        const pointsById = new Map(data.elders.map((e) => [Number(e.id), e.points]));
+        setEldersList((prev) =>
+          prev.map((elder) => ({ ...elder, points: pointsById.get(elder.id) ?? 0 }))
+        );
       }
     } catch (error) {
-      console.error('Error fetching leaderboard:', error);
-      setLeaderboard(prev => [...prev].sort((a, b) => b.points - a.points));
+      if (!isAbortError(error)) console.error('Error fetching leaderboard:', error);
     } finally {
+      // Only the first load shows the "Loading leaderboard..." placeholder; later
+      // refreshes update in place instead of blanking the table every 30 seconds.
       setIsLoadingLeaderboard(false);
     }
   }, []);
 
+  // Load the leaderboard, then refresh it periodically while the tab is visible.
   useEffect(() => {
-    fetchLeaderboard();
-    const interval = setInterval(fetchLeaderboard, 30000);
-    return () => clearInterval(interval);
+    const controller = new AbortController();
+    fetchLeaderboard(controller.signal);
+
+    const refreshIfVisible = () => {
+      if (document.visibilityState === 'visible') fetchLeaderboard(controller.signal);
+    };
+    const interval = setInterval(refreshIfVisible, LEADERBOARD_POLL_MS);
+    document.addEventListener('visibilitychange', refreshIfVisible);
+
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+    };
   }, [fetchLeaderboard]);
 
-  // Update elder points in Supabase
-  const updateElderPointsInSupabase = async (winner) => {
-    try {
-      const response = await fetch('/api', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          action: 'updatePoints',
-          data: {
-            elderName: winner.name,
-            elderId: winner.id
-          }
-        })
-      });
-
-      if (response.ok) {
-        // Refresh leaderboard after updating points
-        await fetchLeaderboard();
-      }
-    } catch (error) {
-      console.error('Error updating points in Supabase:', error);
+  const stopTimer = useCallback(() => {
+    if (timerIntervalRef.current) {
+      clearInterval(timerIntervalRef.current);
+      timerIntervalRef.current = null;
     }
-  };
+  }, []);
+
+  // Leaving the page cancels a running debate (stops further API calls) and its timer.
+  useEffect(() => {
+    return () => {
+      if (abortRef.current) abortRef.current.abort();
+      stopTimer();
+    };
+  }, [stopTimer]);
 
   // Start debate with OpenAI integration
   const startDebate = async () => {
-    if (!question.trim()) {
+    if (abortRef.current) return; // a debate is already running
+    const asked = question.trim();
+    if (!asked) {
       alert('Please enter a question for the council');
       return;
     }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     // Reset debate state
     setDebateMessages([]);
     setShowResults(false);
     setWinningAnswer(null);
     setFinalAnswer('');
+    setPointsAwarded(false);
+    setVotingDetails(null);
     setIsDebating(true);
     setElapsedTime(0);
     setTypingElder(null);
 
     // Start timer
+    stopTimer();
     timerIntervalRef.current = setInterval(() => {
-      setElapsedTime(prev => prev + 1);
+      setElapsedTime((prev) => prev + 1);
     }, 1000);
 
-    // Randomly select 7 elders
-    const shuffled = [...eldersList].sort(() => 0.5 - Math.random());
-    const selected = shuffled.slice(0, 7);
+    // Randomly select the elders for this debate
+    const selected = shuffle(eldersList).slice(0, ELDERS_PER_DEBATE);
     setSelectedElders(selected);
 
     try {
       // Orchestrate the debate
       await debateService.orchestrateDebate(
-        question,
+        asked,
         selected,
         {
           onElderTyping: (elder) => {
@@ -157,54 +136,62 @@ const CouncilOfEldersWithAPI = () => {
           },
           onElderSpeak: (elder, message) => {
             setTypingElder(null);
-            setDebateMessages(prev => [...prev, {
-              type: 'elder',
-              elder: elder,
-              content: message,
-              timestamp: new Date()
-            }]);
+            setDebateMessages((prev) => [
+              ...prev,
+              { type: 'elder', elder: elder, content: message, timestamp: new Date() },
+            ]);
           },
           onSystemMessage: (message) => {
-            setDebateMessages(prev => [...prev, {
-              type: 'system',
-              content: message,
-              timestamp: new Date()
-            }]);
+            setDebateMessages((prev) => [
+              ...prev,
+              { type: 'system', content: message, timestamp: new Date() },
+            ]);
           },
           onDebateComplete: async (votingResult) => {
-            // Stop timer
-            clearInterval(timerIntervalRef.current);
-            
-            // Store voting details
+            stopTimer();
             setVotingDetails(votingResult);
 
-            const winner = selected.find(e => e.name === votingResult.winner);
-            if (winner) {
-              // Update points in Supabase
-              await updateElderPointsInSupabase(winner);
+            // The server already awarded the point; match the winner to a participant.
+            const winner =
+              selected.find((e) => e.id === votingResult.winnerId) ||
+              selected.find((e) => e.name === votingResult.winner);
+            if (!winner) return;
 
-              // Generate final answer
-              const summary = await debateService.generateDebateSummary(
-                question, 
-                winner.name, 
-                votingResult.reasoning
-              );
-              
-              setFinalAnswer(summary);
-              setWinningAnswer(winner);
-              setShowResults(true);
-            }
-            
-            setIsDebating(false);
-          }
-        }
+            // The verdict call already includes the final answer; only fall back
+            // to a separate summary request if it didn't.
+            const summary =
+              votingResult.summary ||
+              (await debateService.generateDebateSummary(
+                asked,
+                winner.name,
+                votingResult.reasoning,
+                controller.signal
+              ));
+
+            setFinalAnswer(summary);
+            setWinningAnswer(winner);
+            setPointsAwarded(Boolean(votingResult.pointsAwarded));
+            setShowResults(true);
+
+            // Refresh the standings in the background; no need to wait for it.
+            if (votingResult.pointsAwarded) fetchLeaderboard();
+          },
+        },
+        controller.signal
       );
     } catch (error) {
-      console.error('Debate error:', error);
-      alert('An error occurred during the debate. Please try again.');
-      setIsDebating(false);
-      setTypingElder(null);
-      clearInterval(timerIntervalRef.current);
+      if (!isAbortError(error)) {
+        console.error('Debate error:', error);
+        alert('An error occurred during the debate. Please try again.');
+      }
+    } finally {
+      stopTimer();
+      if (abortRef.current === controller) abortRef.current = null;
+      // After an abort (page left) the component is gone - don't touch its state.
+      if (!controller.signal.aborted) {
+        setIsDebating(false);
+        setTypingElder(null);
+      }
     }
   };
 
@@ -222,9 +209,9 @@ const CouncilOfEldersWithAPI = () => {
     }
   }, [debateMessages, typingElder]);
 
-  // Handle Enter key submission
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !isDebating) {
+  // Handle Enter key submission (onKeyPress is deprecated; onKeyDown replaces it)
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !isDebating) {
       e.preventDefault();
       startDebate();
     }
@@ -273,7 +260,7 @@ const CouncilOfEldersWithAPI = () => {
             placeholder="Ask the Council of Elders your question..."
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyDown}
             disabled={isDebating}
             rows="3"
           />
@@ -343,7 +330,9 @@ const CouncilOfEldersWithAPI = () => {
                   <p>{finalAnswer}</p>
                 </div>
               )}
-              <p className="points-awarded">+1 point awarded to {winningAnswer.name}</p>
+              {pointsAwarded && (
+                <p className="points-awarded">+1 point awarded to {winningAnswer.name}</p>
+              )}
             </div>
           )}
         </div>

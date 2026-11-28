@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 import '../styles/Home.css';
 
 function Home() {
@@ -23,21 +22,31 @@ const handleSubmit = async (event) => {
   setLoading(true);
 
   const maxRetries = 2;
-  
+
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      const response = await axios.post('/api', { userInput });
-      setLlmResponse(response.data.result);
-      break; // Success, exit loop
-    } catch (error) {
-      console.error(`Attempt ${attempt} failed:`, error);
-      
-      // Check if it's a 400 error (user error, don't retry)
-      if (error.response && error.response.status === 400) {
-        setLlmResponse(error.response.data.result || 'Please type a question.');
+      const response = await fetch('/api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userInput }),
+      });
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok) {
+        setLlmResponse(data.result);
+        break; // Success, exit loop
+      }
+
+      // 400 means the question itself was rejected (empty / too long): don't retry
+      if (response.status === 400) {
+        setLlmResponse(data.result || 'Please type a question.');
         break;
       }
-      
+
+      throw new Error(`Request failed with status ${response.status}`);
+    } catch (error) {
+      console.error(`Attempt ${attempt} failed:`, error);
+
       // If last attempt, show error
       if (attempt === maxRetries) {
         setLlmResponse('Sorry, something went wrong. Please try again.');
@@ -47,7 +56,7 @@ const handleSubmit = async (event) => {
       }
     }
   }
-  
+
   setLoading(false);
 };
 
@@ -65,6 +74,7 @@ const handleSubmit = async (event) => {
           onChange={(e) => { handleInputChange(e); autoExpand(e); }} // Call autoExpand on change
           placeholder="Please ask me a question!"
           rows="1" // Initial row count
+          maxLength={1000} // the API rejects anything longer
         />
         <br />
         <button type="submit" disabled={loading}>
