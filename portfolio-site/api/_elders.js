@@ -1,10 +1,15 @@
-// Source of truth for elder personalities on the SERVER.
-// The client sends only elder ids; names/descriptions are looked up here, so a
-// caller can no longer inject arbitrary text into the system prompt via the
-// `elder.description` field.
+// Source of truth for elder personalities and council size on the SERVER.
+// The server picks each debate's council and looks elders up by id, so the
+// browser can't choose its elders or inject text into their prompts.
 //
-// Keep in sync with src/data/elders.js (used for display in the UI).
+// Keep the roster in sync with src/data/elders.js (used for display in the UI)
+// and with the seed rows in supabase/schema.sql.
 // Files starting with "_" are not deployed as endpoints by Vercel.
+const { shuffle } = require('./_council-utils');
+
+// How many elders sit on each debate. Each speaks twice, then all of them vote.
+const ELDERS_PER_DEBATE = 7;
+
 const ELDERS = [
   { id: 1, name: "The Gambler", description: "Impulsive risk-taker who treats life like a game of chance, always betting on long shots and chasing the thrill of uncertainty" },
   { id: 2, name: "The Liar", description: "Compulsive storyteller who embellishes truth into fiction, creates elaborate tales to seem more interesting or escape accountability" },
@@ -43,4 +48,9 @@ function getElder(id) {
   return ELDERS_BY_ID.get(Number(id)) || null;
 }
 
-module.exports = { ELDERS, getElder };
+// A random council, already in speaking order.
+function pickCouncil(size = ELDERS_PER_DEBATE, random = Math.random) {
+  return shuffle(ELDERS, random).slice(0, size);
+}
+
+module.exports = { ELDERS, ELDERS_PER_DEBATE, getElder, pickCouncil };

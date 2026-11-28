@@ -1,8 +1,6 @@
-// Elder roster used by the UI. The server keeps its own copy in api/_elders.js
-// (it is the source of truth for personalities) - keep the two in sync.
-
-// How many elders are randomly drawn for each debate.
-export const ELDERS_PER_DEBATE = 7;
+// Elder roster used by the UI (names and descriptions for display).
+// The server keeps its own copy in api/_elders.js, which is the source of truth
+// for personalities and picks each debate's council - keep the two in sync.
 
 export const ELDERS = [
   { id: 1, name: "The Gambler", description: "Impulsive risk-taker who treats life like a game of chance, always betting on long shots and chasing the thrill of uncertainty", points: 0 },

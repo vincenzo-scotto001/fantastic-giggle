@@ -13,12 +13,14 @@
 //  - Supabase / Pinecone clients are created lazily
 //  - removed per-request console.log of every Pinecone match
 //  - input validation (type + length) and request timeouts
+//  - rate limited per visitor (CHAT_QUESTIONS_PER_IP_PER_10_MIN, default 30)
 const { Pinecone } = require('@pinecone-database/pinecone');
 const { waitUntil } = require('@vercel/functions');
 const { chat, embed, describeError } = require('./_openai');
 const { applyCors, readBody } = require('./_http');
 const { getSupabase } = require('./_supabase');
 const { getLeaderboard } = require('./_leaderboard');
+const { RATE_LIMITS, enforceRateLimits } = require('./_rate-limit');
 
 const MAX_INPUT_LENGTH = 1000;
 const CHAT_MODEL = 'gpt-4.1-nano';
@@ -94,6 +96,8 @@ async function handleQuestion(req, res) {
       .status(400)
       .json({ result: `Please keep your question under ${MAX_INPUT_LENGTH} characters.` });
   }
+
+  if (!(await enforceRateLimits(req, res, [RATE_LIMITS.chatPerIp]))) return undefined;
 
   try {
     // Get relevant context from Pinecone

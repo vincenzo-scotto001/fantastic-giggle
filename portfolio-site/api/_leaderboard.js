@@ -1,53 +1,33 @@
-// Leaderboard persistence for the Council of Elders (Supabase table: council_elders).
+// Council of Elders persistence (see supabase/schema.sql).
 const { getSupabase } = require('./_supabase');
-
-const TABLE = 'council_elders';
 
 async function getLeaderboard() {
   const { data, error } = await getSupabase()
-    .from(TABLE)
-    .select('*')
+    .from('council_elders')
+    .select('id, name, points, last_win')
     .order('points', { ascending: false });
   if (error) throw error;
   return data || [];
 }
 
-// Adds one point to an elder (creating the row on their first win).
-// Same logic that used to live in the public `updatePoints` action, but it is
-// now only reachable from the server-side voting step instead of being a
-// free-for-all endpoint anyone could POST to.
-async function awardPoint(elder) {
-  const supabase = getSupabase();
-
-  const { data: existing, error: fetchError } = await supabase
-    .from(TABLE)
-    .select('*')
-    .eq('id', elder.id)
-    .single();
-
-  // PGRST116 = "no rows", which just means this elder has never won.
-  if (fetchError && fetchError.code !== 'PGRST116') throw fetchError;
-
-  const now = new Date().toISOString();
-
-  if (existing) {
-    const { data, error } = await supabase
-      .from(TABLE)
-      .update({ points: existing.points + 1, last_win: now })
-      .eq('id', elder.id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
-  }
-
-  const { data, error } = await supabase
-    .from(TABLE)
-    .insert([{ id: elder.id, name: elder.name, points: 1, last_win: now }])
-    .select()
-    .single();
+// Saves a finished debate and, when `award` is true, gives the winner one point.
+// Runs as one database function, so the point is added atomically and a debate
+// can only ever be counted once (replaying the same debate awards nothing).
+// Returns true if a point was awarded.
+async function recordDebate({ id, question, participants, transcript, closings, ballots, winner, award }) {
+  const { data, error } = await getSupabase().rpc('council_record_debate', {
+    p_id: id,
+    p_question: question,
+    p_participants: participants.map((e) => e.id),
+    p_transcript: transcript.map((m) => ({ elder_id: m.elderId, content: m.content })),
+    p_closings: closings,
+    p_ballots: ballots,
+    p_winner_id: winner ? winner.id : null,
+    p_winner_name: winner ? winner.name : null,
+    p_award: Boolean(award && winner),
+  });
   if (error) throw error;
-  return data;
+  return data === true;
 }
 
-module.exports = { getLeaderboard, awardPoint };
+module.exports = { getLeaderboard, recordDebate };
