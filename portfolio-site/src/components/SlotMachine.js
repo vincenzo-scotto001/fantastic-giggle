@@ -187,7 +187,9 @@ function SlotMachine({ random = Math.random }) {
         )}
       </p>
 
-      <button type="button" className="btn btn-primary slots-pull" onClick={pull} disabled={Boolean(spin)}>
+      {/* aria-disabled, not disabled: a disabled button drops keyboard focus mid-spin.
+          pull() already ignores presses while the reels turn. */}
+      <button type="button" className="btn btn-primary slots-pull" onClick={pull} aria-disabled={Boolean(spin)}>
         {spin ? 'Spinning…' : 'Pull the lever'}
       </button>
     </section>

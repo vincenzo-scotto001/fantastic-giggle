@@ -57,7 +57,9 @@ test('pulling the lever spins, then lands with the middle elder’s comment', ()
   render(<SlotMachine random={scripted(0.9, 0.1, 0.4, 0.8)} />);
   const button = screen.getByRole('button', { name: /pull the lever/i });
   fireEvent.click(button);
-  expect(screen.getByRole('button', { name: /spinning/i })).toBeDisabled();
+  const busy = screen.getByRole('button', { name: /spinning/i });
+  expect(busy).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(busy); // ignored mid-spin
   expect(screen.getByText(/hold their breath/i)).toBeInTheDocument();
   act(() => jest.advanceTimersByTime(2500));
   expect(screen.getByText(/the contrarian:/i)).toBeInTheDocument();

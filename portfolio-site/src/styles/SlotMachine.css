@@ -2,6 +2,7 @@
 
 .slots {
   --cell: 132px;
+  --badge: 64px;
   padding: clamp(20px, 2.4vw, 28px);
   border-radius: var(--r-lg);
   background: var(--butter);
@@ -98,10 +99,10 @@
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(38, 46, 18, 0.34) 0%,
-    rgba(38, 46, 18, 0) 24%,
-    rgba(38, 46, 18, 0) 76%,
-    rgba(38, 46, 18, 0.34) 100%
+    rgba(79, 71, 32, 0.16) 0%,
+    rgba(79, 71, 32, 0) 13%,
+    rgba(79, 71, 32, 0) 87%,
+    rgba(79, 71, 32, 0.16) 100%
   );
 }
 
@@ -160,6 +161,12 @@
   text-align: center;
 }
 
+/* Each badge is centred on the payline, whatever the name's length; the name runs below it. */
+.reel-cell {
+  justify-content: flex-start;
+  padding-top: calc((var(--cell) - var(--badge)) / 2);
+}
+
 /* The win: payline and drums light up in tomato. */
 .slots.is-jackpot .slots-bezel::before,
 .slots.is-jackpot .slots-bezel::after {
@@ -206,23 +213,47 @@
   fill: var(--tomato-700);
 }
 
-.lever-arm {
-  transform-origin: 22px 118px;
+/* The pull: the rod foreshortens toward its pivot while the knob travels down on its own,
+   so the knob stays round; the return springs back (the Spring Is Play rule). */
+.lever-rod {
+  transform-origin: 22px 122px;
 }
 
-.lever-arm.is-pulling {
-  animation: lever-pull 0.7s var(--ease-out);
+.lever-arm.is-pulling .lever-rod {
+  animation: lever-rod 0.8s both;
 }
 
-@keyframes lever-pull {
+.lever-arm.is-pulling .lever-knob,
+.lever-arm.is-pulling .lever-shine {
+  animation: lever-knob 0.8s both;
+}
+
+/* Timing per segment: --ease-out going down, --ease-spring coming back. */
+@keyframes lever-rod {
   0% {
     transform: scaleY(1);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  40% {
-    transform: scaleY(-0.35);
+  30% {
+    transform: scaleY(0.31);
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   100% {
     transform: scaleY(1);
+  }
+}
+
+@keyframes lever-knob {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  30% {
+    transform: translateY(70px);
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  100% {
+    transform: translateY(0);
   }
 }
 
@@ -257,7 +288,8 @@
 
 @media (max-width: 560px) {
   .slots {
-    --cell: 112px;
+    --cell: 128px;
+    --badge: 52px;
   }
 
   .slots-body {
@@ -281,7 +313,8 @@
 
   .reel-cell {
     gap: 6px;
-    padding: 0 4px;
+    padding-right: 4px;
+    padding-left: 4px;
   }
 
   .reel-name {

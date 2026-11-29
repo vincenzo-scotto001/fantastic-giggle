@@ -29,7 +29,7 @@ It replaces the console greeting easter egg, which is removed.
 - **FIRST VIEWPORT:**
   - Desktop: the message and actions sit left, the machine right, all inside the olive band.
   - Phone: heading, lede, actions, then the machine, with its reels and Pull button inside the first screen.
-- **FORM:** the home hero's grammar (intro left, butter card right), with the card rebuilt as a cabinet.
+- **FORM:** `seed: none (pinned)`. The world is fixed by DESIGN.md and the experience is pinned by Vincenzo's approved idea: "Any bad URL lands on three reels of elder faces with a lever to pull. Three of a kind gets 'Jackpot. The page still doesn't exist,' with links home." The page uses the home hero's grammar (intro left, butter card right), with the card rebuilt as a cabinet.
   - Signature interaction: the reel spin, which decelerates on `--ease-out` with motion blur that clears as each reel lands, plus the lever swing.
   - The machine announces its own result, so a jackpot rains chips with no toast. Under reduced motion the reels land at once and no chips fall; the jackpot shows in the machine (tomato payline, ringed reels and the result line).
 - **FINISH:** "Unreviewed and undocumented is unfinished." This build ends with:
