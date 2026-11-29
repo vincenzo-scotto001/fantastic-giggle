@@ -1,0 +1,295 @@
+/* ---- Elder Slots: the 404 page's slot machine ------------------------------------- */
+
+.slots {
+  --cell: 132px;
+  padding: clamp(20px, 2.4vw, 28px);
+  border-radius: var(--r-lg);
+  background: var(--butter);
+  color: var(--ink);
+  box-shadow: var(--shadow-raised);
+  --focus-ring: var(--ink);
+}
+
+.slots-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.slots-title {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.slots-pulls {
+  color: var(--ink-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.slots-pulls .num {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.slots-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+/* The cabinet's window: an olive bezel around three cream drums. */
+.slots-bezel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--olive-950);
+  box-shadow: inset 0 2px 6px rgba(29, 32, 16, 0.6), 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Payline markers point at the row that pays. */
+.slots-bezel::before,
+.slots-bezel::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 12px;
+  margin-top: -6px;
+  background: var(--butter);
+  transition: background-color 0.25s var(--ease-out);
+}
+
+.slots-bezel::before {
+  left: 1px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.slots-bezel::after {
+  right: 1px;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+.slots-window {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.reel {
+  position: relative;
+  height: var(--cell);
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fffbea;
+  transition: box-shadow 0.25s var(--ease-out);
+}
+
+/* Drum shading: the reel curves away at the top and bottom. */
+.reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(38, 46, 18, 0.34) 0%,
+    rgba(38, 46, 18, 0) 24%,
+    rgba(38, 46, 18, 0) 76%,
+    rgba(38, 46, 18, 0.34) 100%
+  );
+}
+
+.reel-strip {
+  display: flex;
+  flex-direction: column;
+}
+
+.reel-strip.is-spinning {
+  animation-name: reel-spin, reel-blur;
+  animation-timing-function: var(--ease-out), linear;
+  animation-fill-mode: both;
+}
+
+@keyframes reel-spin {
+  from {
+    transform: translateY(var(--travel));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Motion blur while the reel is fast, clearing as it lands. */
+@keyframes reel-blur {
+  0% {
+    filter: blur(0);
+  }
+  10% {
+    filter: blur(1.6px);
+  }
+  55% {
+    filter: blur(0.8px);
+  }
+  80%,
+  100% {
+    filter: blur(0);
+  }
+}
+
+.reel-cell {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--cell);
+  padding: 0 6px;
+}
+
+.reel-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* The win: payline and drums light up in tomato. */
+.slots.is-jackpot .slots-bezel::before,
+.slots.is-jackpot .slots-bezel::after {
+  background: var(--tomato);
+}
+
+.slots.is-jackpot .reel {
+  box-shadow: inset 0 0 0 3px var(--tomato);
+}
+
+/* ---- the drawn lever --------------------------------------------------------------- */
+
+.lever {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.lever svg {
+  display: block;
+  overflow: visible;
+}
+
+.lever-housing {
+  fill: var(--olive-950);
+}
+
+.lever-rod {
+  fill: var(--olive-700);
+}
+
+.lever-knob {
+  fill: var(--tomato);
+  transition: fill 0.18s var(--ease-out);
+}
+
+.lever-shine {
+  fill: rgba(255, 255, 255, 0.45);
+}
+
+.lever:hover .lever-knob {
+  fill: var(--tomato-700);
+}
+
+.lever-arm {
+  transform-origin: 22px 118px;
+}
+
+.lever-arm.is-pulling {
+  animation: lever-pull 0.7s var(--ease-out);
+}
+
+@keyframes lever-pull {
+  0% {
+    transform: scaleY(1);
+  }
+  40% {
+    transform: scaleY(-0.35);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/* ---- result and action ------------------------------------------------------------- */
+
+.slots-status {
+  min-height: 3em;
+  margin-top: 16px;
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.slots-status strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.slots-status.is-jackpot {
+  color: var(--tomato-700);
+  font-weight: 650;
+}
+
+.slots-status.is-pair {
+  color: var(--ink);
+}
+
+.slots-pull {
+  width: 100%;
+  margin-top: 12px;
+}
+
+@media (max-width: 560px) {
+  .slots {
+    --cell: 112px;
+  }
+
+  .slots-body {
+    gap: 10px;
+  }
+
+  .slots-bezel {
+    padding: 8px;
+  }
+
+  .slots-window {
+    gap: 6px;
+  }
+
+  .reel .elder-avatar.size-xl {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 17px;
+  }
+
+  .reel-cell {
+    gap: 6px;
+    padding: 0 4px;
+  }
+
+  .reel-name {
+    font-size: 12px;
+  }
+
+  .lever svg {
+    width: 30px;
+    height: 102px;
+  }
+}

@@ -8,6 +8,7 @@ import CV from './pages/CV';
 import Projects from './pages/Projects';
 import Contact from './pages/Contact';
 import CouncilOfEldersWithAPI from './pages/Councilofelderswithapi.js';
+import NotFound from './pages/NotFound';
 
 const TITLES = {
   '/': 'Vincenzo Scotto Di Uccio',
@@ -16,13 +17,15 @@ const TITLES = {
   '/contact': 'Contact · Vincenzo Scotto Di Uccio',
   '/thecouncil': 'The Council of Elders · Vincenzo Scotto Di Uccio',
 };
+const NOT_FOUND_TITLE = 'Page not found · Vincenzo Scotto Di Uccio';
 
 // New page: start at the top and give the tab a meaningful title.
 function RouteEffects() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = TITLES[pathname] || TITLES['/'];
+    const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+    document.title = TITLES[path] || NOT_FOUND_TITLE;
   }, [pathname]);
   return null;
 }
@@ -39,6 +42,7 @@ function App() {
           <Route path="/projects" element={<Projects />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/thecouncil" element={<CouncilOfEldersWithAPI />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <SiteFooter />

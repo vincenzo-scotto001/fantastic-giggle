@@ -3,12 +3,14 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import Icon from './components/Icon';
 import './styles/NavBar.css';
 
+// `end`: only an exact match is current, so a dead link like /projects/old-link
+// (the 404 page) doesn't light up Projects.
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
-  { to: '/cv', label: 'CV' },
-  { to: '/projects', label: 'Projects' },
-  { to: '/thecouncil', label: 'The Council' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/cv', label: 'CV', end: true },
+  { to: '/projects', label: 'Projects', end: true },
+  { to: '/thecouncil', label: 'The Council', end: true },
+  { to: '/contact', label: 'Contact', end: true },
 ];
 
 function NavBar() {

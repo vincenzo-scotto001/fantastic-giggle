@@ -1,4 +1,5 @@
 import React from 'react';
+import '../../styles/ElderAvatar.css';
 
 // Initials badge for an elder ("The Conspiracy Theorist" -> "CT"), coloured
 // from the site palette by elder id so each elder keeps the same colour.
