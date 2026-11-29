@@ -197,3 +197,69 @@ test('rate limits: 10 debates per visitor per hour, then a friendly 429', async 
   assert.ok(Number(res.headers['Retry-After']) > 0);
   assert.equal((await call('start', { question: 'Q?' }, '192.0.2.8')).statusCode, 200); // others unaffected
 });
+
+test('debate prompts: each elder gets their own voice and a move, with no phrasebook to copy', async () => {
+  const { call, fake } = setup();
+  const { start } = await runDebate(call);
+  const [opening, second] = fake.calls.debateMessages;
+  const roster = require('../api/_elders').ELDERS;
+  const firstElder = roster.find((e) => e.id === start.elders[0].id);
+  assert.ok(opening[0].content.includes(`Your voice: ${firstElder.voice}`));
+  assert.match(opening[1].content, /You speak first/);
+  assert.match(second[1].content, /Your move: /);
+  assert.match(second[1].content, /Openings already used, so start differently: "Point 1:/);
+  for (const messages of fake.calls.debateMessages) {
+    const prompt = messages.map((m) => m.content).join('\n');
+    assert.doesNotMatch(prompt, /missing the point|That's nonsense because|worse than they're admitting/);
+    assert.match(prompt, /no Markdown/);
+  }
+  // round 2 reminds each elder what they said in round 1
+  const roundTwo = fake.calls.debateMessages[7][1].content;
+  assert.match(roundTwo, /This is round 2/);
+  assert.match(roundTwo, /Your round 1 point was: "Point 1:/);
+});
+
+test('a scripted-sounding reply is rewritten once, and the rewrite is what the debate keeps', async () => {
+  const replies = [
+    'The Gambler opens with a bold bet on long shots.',
+    'That is missing the point entirely.', // stock line: rewritten
+    'Fresh take, in my own words.',
+  ];
+  const { call, fake } = setup({ debateReply: (i) => replies[i] || `Point ${i}: fine.` });
+  const start = (await call('start', { question: 'Spain or New Zealand?' })).body;
+  const first = await call('elderResponse', { token: start.token, previousMessages: [] });
+  assert.equal(first.body.rewritten, false);
+  const second = await call('elderResponse', {
+    token: start.token,
+    previousMessages: [{ content: first.body.response }],
+    transcriptMac: first.body.transcriptMac,
+  });
+  assert.equal(second.statusCode, 200);
+  assert.equal(second.body.rewritten, true);
+  assert.equal(second.body.response, 'Fresh take, in my own words.');
+  assert.equal(fake.calls.debate.length, 3); // one draft, one rewrite
+  const rewriteRequest = fake.calls.debateMessages[2];
+  assert.equal(rewriteRequest[2].role, 'assistant');
+  assert.match(rewriteRequest[3].content, /stock debate line "missing the point"/);
+});
+
+test('if the rewrite fails, the first draft still stands', async () => {
+  const restore = silenceErrors();
+  try {
+    const { call } = setup({
+      debateReply: (i) => (i === 1 ? 'That is missing the point entirely.' : `Point ${i}: fine.`),
+      failDebate: (i) => i === 2,
+    });
+    const start = (await call('start', { question: 'Spain or New Zealand?' })).body;
+    const first = await call('elderResponse', { token: start.token, previousMessages: [] });
+    const second = await call('elderResponse', {
+      token: start.token,
+      previousMessages: [{ content: first.body.response }],
+      transcriptMac: first.body.transcriptMac,
+    });
+    assert.equal(second.body.response, 'That is missing the point entirely.');
+    assert.equal(second.body.degraded, false);
+  } finally {
+    restore();
+  }
+});
