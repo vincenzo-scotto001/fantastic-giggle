@@ -6,12 +6,19 @@
 //     person who asked. Answers are shown WITHOUT names, in a fresh random order
 //     for each voter (so position and name bias don't decide it), and an elder
 //     never sees, or can vote for, their own answer.
-//  3. Most votes wins. A tie goes to a runoff between the tied answers, voted on
-//     by everyone else; a tie after that is broken by drawing lots.
-//
-// The winner's closing answer is the answer given to the user.
+//     Meanwhile a clerk groups the answers into positions (see _positions.js):
+//     four answers saying "Spain" are one position, not four rivals.
+//  3. Votes count for the position of the answer they chose; the position with
+//     the most votes wins. A tie between positions goes to a runoff between them
+//     (one answer stands for each), voted on by everyone else; a tie after that
+//     is broken by drawing lots.
+//  4. The point goes to the elder who held the winning position longest without
+//     switching away (see pickHolder), and their final answer is the one the
+//     visitor receives. Without a usable grouping every answer is its own
+//     position, so this reduces to "most-voted answer wins".
 const { chat, describeError } = require('./_openai');
 const { LIMITS, clampText, shuffle, pickRandom } = require('./_council-utils');
+const { groupPositions, pickHolder } = require('./_positions');
 
 const LETTERS = 'ABCDEFGHIJKLMNOP';
 
@@ -141,7 +148,18 @@ function supportersByName(ballots, byId) {
   return votes;
 }
 
-// participants: elders in speaking order. transcript: [{ elder, content }].
+const joinNames = (names) =>
+  names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+
+// Why the point went to this member of the winning camp.
+function creditLine(name, why) {
+  if (why === 'held') return ` ${name} held it longest, so the point goes to them.`;
+  if (why === 'votes') return ` ${name}'s answer for it drew the most votes, so the point goes to them.`;
+  if (why === 'order') return ` ${name} spoke first of those who held it, so the point goes to them.`;
+  return '';
+}
+
+// participants: elders in speaking order. transcript: [{ elderId?, elder, content }].
 async function runVote({ model, question, participants, transcript, random = Math.random }) {
   const byId = new Map(participants.map((e) => [e.id, e]));
   const transcriptText = formatTranscript(transcript);
@@ -155,13 +173,14 @@ async function runVote({ model, question, participants, transcript, random = Mat
     .filter((c) => c.answer);
   const answerById = new Map(closings.map((c) => [c.id, c.answer]));
 
-  const describeBallots = (ballots, round) =>
+  const describeBallots = (ballots, round, labelOf) =>
     ballots.map((b) => ({
       round,
       voterId: b.voterId,
       voter: byId.get(b.voterId).name,
       choiceId: b.choiceId,
       choice: byId.get(b.choiceId).name,
+      ...(labelOf ? { position: labelOf(b.choiceId) } : {}),
       reason: b.reason,
     }));
 
@@ -174,7 +193,12 @@ async function runVote({ model, question, participants, transcript, random = Mat
       summary: answerById.get(pick.id) || '',
       reasoning: FALLBACK_REASONING,
       votes: {},
+      supporters: [],
       tally: [],
+      positions: [],
+      positionTally: [],
+      winningPositionId: null,
+      grouped: false,
       runoff: null,
       ballots: describeBallots(ballots, 1),
       closings,
@@ -186,72 +210,129 @@ async function runVote({ model, question, participants, transcript, random = Mat
 
   if (closings.length < 2) return fallback();
 
-  // 2. First round
-  const firstBallots = await ballotRound({
-    model,
-    question,
-    voters: participants,
-    candidates: closings,
-    random,
-  });
+  // 2. First round, with the clerk grouping the answers into positions alongside it
+  const [firstBallots, grouping] = await Promise.all([
+    ballotRound({ model, question, voters: participants, candidates: closings, random }),
+    groupPositions({ model, question, transcript, closings }),
+  ]);
   if (firstBallots.length < MIN_BALLOTS) return fallback(firstBallots);
 
-  const first = tally(firstBallots, closings.map((c) => c.id));
-  const tallyRows = (rows) => rows.map((r) => ({ id: r.id, name: byId.get(r.id).name, votes: r.votes }));
+  const positionOfAnswer = new Map();
+  for (const position of grouping.positions) {
+    for (const id of position.memberIds) positionOfAnswer.set(id, position.id);
+  }
+  const positionById = new Map(grouping.positions.map((p) => [p.id, p]));
+  const labelOfAnswer = (answerId) => (positionById.get(positionOfAnswer.get(answerId)) || {}).label;
+  const asPositionBallots = (ballots) => ballots.map((b) => ({ ...b, choiceId: positionOfAnswer.get(b.choiceId) }));
 
-  let winnerId = first.leaders.length === 1 ? first.leaders[0] : null;
+  const answerTally = tally(firstBallots, closings.map((c) => c.id));
+  const answerVotes = new Map(answerTally.rows.map((r) => [r.id, r.votes]));
+  const tallyRows = (rows) => rows.map((r) => ({ id: r.id, name: byId.get(r.id).name, votes: r.votes }));
+  const positionRows = (rows) =>
+    rows.map((r) => ({ id: r.id, label: positionById.get(r.id).label, votes: r.votes }));
+
+  const holders = new Map(
+    grouping.positions.map((position) => [
+      position.id,
+      pickHolder({ position, transcript, stanceByTurn: grouping.stanceByTurn, answerVotes, order: participants }),
+    ])
+  );
+
+  // 3. Count by position
+  const first = tally(asPositionBallots(firstBallots), grouping.positions.map((p) => p.id));
+  let winningPositionId = first.leaders.length === 1 ? first.leaders[0] : null;
   let decidingBallots = firstBallots;
   let runoff = null;
   let tieBrokenRandomly = false;
-  let reasoning;
+  let outcome;
 
-  // 3. Runoff between tied answers, voted on by everyone who isn't in it
-  if (!winnerId) {
-    const tied = closings.filter((c) => first.leaders.includes(c.id));
-    const outsiders = participants.filter((e) => !first.leaders.includes(e.id));
+  if (!winningPositionId) {
+    // Runoff between the tied positions; each is represented by its holder's answer.
+    const tiedIds = first.leaders.length ? first.leaders : grouping.positions.map((p) => p.id);
+    const representatives = tiedIds.map((pid) => closings.find((c) => c.id === holders.get(pid).id));
+    const outsiders = participants.filter((e) => !representatives.some((r) => r.id === e.id));
     const runoffBallots = await ballotRound({
       model,
       question,
       voters: outsiders.length ? outsiders : participants,
-      candidates: tied,
+      candidates: representatives,
       random,
     });
-    const second = tally(runoffBallots, tied.map((c) => c.id));
+    const second = tally(asPositionBallots(runoffBallots), tiedIds);
     runoff = {
-      candidates: tied.map((c) => c.name),
-      tally: tallyRows(second.rows),
+      candidates: tiedIds.map((pid) => positionById.get(pid).label),
+      positionIds: tiedIds,
+      representatives: representatives.map((r) => ({ positionId: positionOfAnswer.get(r.id), id: r.id, name: r.name })),
+      tally: positionRows(second.rows),
       totalBallots: runoffBallots.length,
     };
-
     if (second.leaders.length === 1) {
-      winnerId = second.leaders[0];
-      const won = second.rows[0].votes;
-      reasoning = `Tied in the first vote, then won the runoff with ${won} of ${runoffBallots.length} votes.`;
+      winningPositionId = second.leaders[0];
+      outcome = { kind: 'runoff', won: second.rows[0].votes, of: runoffBallots.length, tiedIds };
     } else {
-      const pool = second.leaders.length ? second.leaders : first.leaders;
-      winnerId = pickRandom(pool, random);
+      winningPositionId = pickRandom(second.leaders.length ? second.leaders : tiedIds, random);
       tieBrokenRandomly = true;
-      reasoning = 'Still tied after a runoff, so the chair drew lots between the tied answers.';
+      outcome = { kind: 'lots', tiedIds };
     }
     decidingBallots = runoffBallots;
   } else {
-    reasoning = `Won ${first.rows[0].votes} of ${firstBallots.length} votes.`;
+    outcome = { kind: 'majority', won: first.rows[0].votes, of: firstBallots.length };
   }
 
-  const winner = byId.get(winnerId);
+  // 4. The point goes to whoever held the winning position longest
+  const winningPosition = positionById.get(winningPositionId);
+  const holder = holders.get(winningPositionId);
+  const winner = byId.get(holder.id);
+  const camp = winningPosition.memberIds.length > 1;
+  const credit = camp ? creditLine(winner.name, holder.why) : '';
+  const label = winningPosition.label;
+  const anyCamp = (ids) => ids.some((pid) => positionById.get(pid).memberIds.length > 1);
+
+  let reasoning;
+  if (outcome.kind === 'majority') {
+    if (camp && grouping.positions.length === 1) reasoning = `Every elder landed on ${label}.${credit}`;
+    else if (camp) reasoning = `${label} won ${outcome.won} of ${outcome.of} votes.${credit}`;
+    else reasoning = `Won ${outcome.won} of ${outcome.of} votes.`;
+  } else if (outcome.kind === 'runoff') {
+    reasoning = anyCamp(outcome.tiedIds)
+      ? `${joinNames(outcome.tiedIds.map((pid) => positionById.get(pid).label))} tied in the first vote, then ${label} won the runoff with ${outcome.won} of ${outcome.of} votes.${credit}`
+      : `Tied in the first vote, then won the runoff with ${outcome.won} of ${outcome.of} votes.`;
+  } else {
+    reasoning = anyCamp(outcome.tiedIds)
+      ? `Still tied after a runoff, so the chair drew lots between the tied positions.${credit}`
+      : 'Still tied after a runoff, so the chair drew lots between the tied answers.';
+  }
+
+  // Everyone whose deciding ballot went to an answer in the winning position
+  const supporters = decidingBallots
+    .filter((b) => positionOfAnswer.get(b.choiceId) === winningPositionId)
+    .map((b) => byId.get(b.voterId).name);
+
   return {
     winner: winner.name,
-    winnerId,
-    summary: answerById.get(winnerId) || '',
+    winnerId: winner.id,
+    summary: answerById.get(winner.id) || '',
     reasoning,
     votes: supportersByName(decidingBallots, byId),
-    tally: tallyRows(first.rows),
+    supporters,
+    tally: tallyRows(answerTally.rows),
+    positions: grouping.positions.map((p) => ({
+      id: p.id,
+      label: p.label,
+      memberIds: p.memberIds,
+      votes: (first.rows.find((r) => r.id === p.id) || {}).votes || 0,
+      holderId: holders.get(p.id).id,
+      heldFromTurn: holders.get(p.id).heldFrom,
+    })),
+    positionTally: positionRows(first.rows),
+    winningPositionId,
+    grouped: grouping.grouped,
     runoff,
     ballots: [
-      ...describeBallots(firstBallots, 1),
-      ...(runoff ? describeBallots(decidingBallots, 2) : []),
+      ...describeBallots(firstBallots, 1, labelOfAnswer),
+      ...(runoff ? describeBallots(decidingBallots, 2, labelOfAnswer) : []),
     ],
-    closings,
+    closings: closings.map((c) => ({ ...c, positionId: positionOfAnswer.get(c.id) })),
     totalBallots: firstBallots.length,
     tieBrokenRandomly,
     fallback: false,

@@ -85,14 +85,18 @@ module.exports = {
 // which returns the name to vote for (or anything else to spoil the ballot).
 // debateReply(index, elderName, messages) scripts a debate turn; by default each
 // reply opens differently so the repetition check leaves it alone.
+// grouping(answers, turns) scripts the clerk: answers are [{ letter, name }] and it
+// returns the clerk's JSON (object or raw string). By default every answer is its
+// own position, which is how voting worked before positions existed.
 function fakeCouncilChat({
+  grouping = (answers) => ({ positions: answers.map((a) => ({ label: a.name, answers: [a.letter] })), messages: {} }),
   ballotPlan = (voter, options) => options[0],
   failClosingFor = [],
   failBallotFor = [],
   failDebate = () => false,
   debateReply = (index, me) => `Point ${index + 1}: ${me} says something sharp.`,
 } = {}) {
-  const calls = { debate: [], debateMessages: [], closing: [], ballots: [], models: new Set() };
+  const calls = { debate: [], debateMessages: [], closing: [], ballots: [], clerk: [], models: new Set() };
   const nameOf = (system) => (system.match(/^You are (.+?)\. Personality/) || [])[1];
 
   const chat = async ({ model, messages, response_format }) => {
@@ -104,6 +108,14 @@ function fakeCouncilChat({
       calls.closing.push(me);
       if (failClosingFor.includes(me)) throw new Error('closing failed');
       return `ANSWER-${me}`;
+    }
+
+    if (user.includes('Group the final answers')) {
+      const answers = [...user.matchAll(/^([A-P])\) ANSWER-(.+)$/gm)].map((m) => ({ letter: m[1], name: m[2] }));
+      const turns = [...user.matchAll(/^\d+\. /gm)].length;
+      calls.clerk.push({ answers, turns, user });
+      const out = grouping(answers, turns);
+      return typeof out === 'string' ? out : JSON.stringify(out);
     }
 
     if (response_format) {
