@@ -576,9 +576,11 @@
   margin-left: auto;
   color: var(--ink-muted);
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .winner-tag {
+  flex: none;
   padding: 2px 8px;
   border-radius: var(--r-pill);
   background: var(--tomato);
@@ -741,15 +743,11 @@
   background: rgba(255, 222, 107, 0.45);
 }
 
-/* The point lands: the winning elder's row takes a chip, a tomato rule and its own wash,
+/* The point lands: the winning elder's row takes a chip and its own wash,
    distinct from the rank-1 tint. */
 .leaderboard-table tr.is-landed td {
   background: rgba(201, 59, 34, 0.09);
   animation: row-land 1.2s var(--ease-out) both;
-}
-
-.leaderboard-table tr.is-landed td:first-child {
-  box-shadow: inset 3px 0 0 var(--tomato);
 }
 
 .leaderboard-table tr.is-landed .leader-name {
@@ -900,6 +898,38 @@
   .tally-list li {
     grid-template-columns: minmax(0, 136px) minmax(48px, 1fr) 26px;
     gap: 10px;
+  }
+
+  /* Answer cards on phones: the vote count sits under the name, the Winner tag to the right,
+     so the name keeps the width it needs. */
+  .answer-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'avatar name tag'
+      'avatar votes tag';
+    column-gap: 12px;
+    row-gap: 1px;
+  }
+
+  .answer-head .elder-avatar {
+    grid-area: avatar;
+  }
+
+  .answer-head strong {
+    grid-area: name;
+    align-self: end;
+  }
+
+  .answer-head .winner-tag {
+    grid-area: tag;
+    align-self: center;
+  }
+
+  .answer-head .answer-votes {
+    grid-area: votes;
+    align-self: start;
+    margin-left: 0;
   }
 
   /* Full elder names on phones: wrap to two lines instead of truncating. */
