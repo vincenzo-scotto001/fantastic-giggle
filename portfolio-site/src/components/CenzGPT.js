@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
+import RichText from './RichText';
 
 // CenzGPT: a chatbot that answers questions about Vincenzo (RAG over his
 // background). Answers appear inside the card, right where the question was asked.
@@ -166,11 +167,13 @@ function CenzGPT() {
                 </span>
                 CenzGPT is thinking
               </p>
-            ) : (
-              <p className={`cenz-reply${status === 'error' ? ' is-error' : ''}`}>
-                {status === 'error' && <Icon name="alert" size={16} />}
+            ) : status === 'error' ? (
+              <p className="cenz-reply is-error">
+                <Icon name="alert" size={16} />
                 {answer}
               </p>
+            ) : (
+              <RichText className="cenz-reply" text={answer} />
             )}
           </div>
         )}

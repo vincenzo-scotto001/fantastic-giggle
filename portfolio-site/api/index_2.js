@@ -31,6 +31,7 @@ const SYSTEM_PROMPT = `
                   "I'm sorry, I don't have enough information to answer that."
                 - Do not guess or use external information beyond the provided context.
                 - Use a professional and clear tone. If necessary, explain concepts in a way that a high school student can understand.
+                - Keep formatting light: **bold** for a key name or fact, and a short "-" list when naming several things. No headings, tables or code blocks.
               `;
 
 let pineconeIndex;

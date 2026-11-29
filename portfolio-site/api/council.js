@@ -160,7 +160,8 @@ async function handleElderResponse(data, res) {
 
   Stay 100% in character. The Contrarian contradicts everyone. The Doomsayer catastrophizes. The Optimist is annoyingly cheerful in the face of doom. The Skeptic doubts everything anyone says. Play these traits to the hilt — characters who barely tolerate each other.
 
-  Maximum 2-3 sentences. Be punchy.`;
+  Maximum 2-3 sentences. Be punchy.
+  Write plain spoken sentences: no Markdown, so no asterisks, bold, bullet points or headings.`;
 
   let userPrompt;
   if (turn === 0) {
