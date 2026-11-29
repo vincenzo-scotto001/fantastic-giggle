@@ -83,8 +83,16 @@ module.exports = {
 // Fake OpenAI for council tests. Elders answer "ANSWER-<name>" as their
 // closing statement and vote according to `ballotPlan(voterName, optionNames)`,
 // which returns the name to vote for (or anything else to spoil the ballot).
-function fakeCouncilChat({ ballotPlan = (voter, options) => options[0], failClosingFor = [], failBallotFor = [], failDebate = () => false } = {}) {
-  const calls = { debate: [], closing: [], ballots: [], models: new Set() };
+// debateReply(index, elderName, messages) scripts a debate turn; by default each
+// reply opens differently so the repetition check leaves it alone.
+function fakeCouncilChat({
+  ballotPlan = (voter, options) => options[0],
+  failClosingFor = [],
+  failBallotFor = [],
+  failDebate = () => false,
+  debateReply = (index, me) => `Point ${index + 1}: ${me} says something sharp.`,
+} = {}) {
+  const calls = { debate: [], debateMessages: [], closing: [], ballots: [], models: new Set() };
   const nameOf = (system) => (system.match(/^You are (.+?)\. Personality/) || [])[1];
 
   const chat = async ({ model, messages, response_format }) => {
@@ -108,8 +116,10 @@ function fakeCouncilChat({ ballotPlan = (voter, options) => options[0], failClos
     }
 
     calls.debate.push(me);
-    if (failDebate(calls.debate.length - 1, me)) throw new Error('debate turn failed');
-    return `${me} says something sharp (${calls.debate.length}).`;
+    calls.debateMessages.push(messages);
+    const index = calls.debate.length - 1;
+    if (failDebate(index, me)) throw new Error('debate turn failed');
+    return debateReply(index, me, messages);
   };
 
   return { chat, calls };

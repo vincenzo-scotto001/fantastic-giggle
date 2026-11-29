@@ -19,6 +19,7 @@ const { LIMITS, clampText, parseContents } = require('./_council-utils');
 const { createDebateToken, verifyDebateToken, transcriptMac, verifyTranscript } = require('./_tokens');
 const { RATE_LIMITS, enforceRateLimits } = require('./_rate-limit');
 const { runVote } = require('./_voting');
+const { MOVES, pickMove, findRepetition, openingsUsed } = require('./_debate-style');
 
 const MODEL = process.env.COUNCIL_MODEL || DEFAULT_MODEL; // gpt-6.1-terra
 const ROUNDS = 2;
@@ -147,65 +148,75 @@ async function handleElderResponse(data, res) {
   const question = debate.q;
   const previousMessages = buildTranscript(council, contents);
   const transcriptText = previousMessages.map((m) => `${m.elder}: ${m.content}`).join('\n\n');
+  const names = council.map((e) => e.name);
+  const move = pickMove(debate.id, turn, council.length);
 
   const systemPrompt = `You are ${elder.name}. Personality: ${elder.description}
+Your voice: ${elder.voice}
 
-  You are in a debate. You are NOT a polite collaborator. Your job is to:
-  - Hold your position fiercely
-  - Mock, dismiss, or aggressively endorse other elders by name
-  - Use sharp language: "wrong," "absurd," "exactly right," "naive," "delusional"
-  - Never hedge with "I think" or "perhaps" — speak with conviction
-  - If you agree with someone, agree LOUDLY and add fuel
-  - If you disagree, attack their reasoning, not just state your own view
+The Council of Elders is debating a visitor's question. It is a real argument between strong characters who barely tolerate each other: hold your ground, react to what the others actually said, and play your personality to the hilt. Push back with substance (a reason, an example, a consequence), not with stock insults, and speak with conviction, without hedging.
 
-  Stay 100% in character. The Contrarian contradicts everyone. The Doomsayer catastrophizes. The Optimist is annoyingly cheerful in the face of doom. The Skeptic doubts everything anyone says. Play these traits to the hilt — characters who barely tolerate each other.
+Keep it to 2-3 punchy sentences in your own voice. Write plain spoken sentences: no Markdown, so no asterisks, bold, bullet points or headings. Never start the way another elder started, and never reuse a phrase someone in this debate already used.`;
 
-  Maximum 2-3 sentences. Be punchy.
-  Write plain spoken sentences: no Markdown, so no asterisks, bold, bullet points or headings.`;
-
+  const openings = contents.length ? `\nOpenings already used, so start differently: ${openingsUsed(contents)}` : '';
   let userPrompt;
   if (turn === 0) {
     userPrompt = `The council convenes to debate: "${question}"
 
-  Open the debate. State your position with conviction. Be bold and stake out clear ground that other elders can attack. 2-3 sentences.`;
+You speak first. Take a clear, specific position the others can push back on, and give the reason only you would give. 2-3 sentences.`;
   } else if (round === 0) {
     const lastMessage = previousMessages[previousMessages.length - 1];
     userPrompt = `The council is debating: "${question}"
 
-  So far in the debate:
-  ${transcriptText}
+The debate so far:
+${transcriptText}
 
-  ${lastMessage.elder} just said: "${lastMessage.content}"
+${lastMessage.elder} just spoke. Your move: ${MOVES[move]}${openings}
 
-  You MUST do ONE of these — pick whichever fits your personality:
-  (a) Directly attack their argument. Quote them or paraphrase, then explain why they're wrong. Use phrases like "That's nonsense because..." or "${lastMessage.elder} is missing the point entirely..."
-  (b) Aggressively agree and escalate. "${lastMessage.elder} is right, and it's worse than they're admitting..." then push further.
-  (c) Pivot the debate. Call out what everyone is ignoring.
-
-  Do NOT politely add your own separate perspective. You must engage with what was just said. Name names. Be sharp. 2-3 sentences.`;
+2-3 sentences.`;
   } else {
+    const ownPoint = previousMessages[turn - council.length];
     userPrompt = `The council is debating: "${question}"
 
-  This is round 2. The debate so far:
-  ${transcriptText}
+This is round 2, the last round before everyone gives a final answer. The debate so far:
+${transcriptText}
 
-  Pick the elder you most disagree with and tear into their argument by name. Or, if you've changed your mind because of someone, say who convinced you and why the others are still wrong. No fence-sitting. 2-3 sentences.`;
+Your round 1 point was: "${ownPoint.content}" Stay consistent with it unless someone genuinely changed your mind.
+Your move: ${MOVES[move]}${openings}
+
+2-3 sentences.`;
   }
 
+  const ask = (extra = []) =>
+    chat({
+      model: MODEL,
+      messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }, ...extra],
+      temperature: 0.9,
+      max_tokens: 300,
+    });
+
   let response = '';
+  let rewritten = false;
   try {
-    response = clampText(
-      await chat({
-        model: MODEL,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.9,
-        max_tokens: 300,
-      }),
-      LIMITS.message
-    );
+    response = clampText(await ask(), LIMITS.message);
+    // One rewrite if the reply sounds scripted; the rewrite stands either way.
+    const problem = response && findRepetition(response, contents, names);
+    if (problem) {
+      const retry = clampText(
+        await ask([
+          { role: 'assistant', content: response },
+          {
+            role: 'user',
+            content: `That draft ${problem}. Rewrite it so it sounds like no one else in this debate: a different opening, no stock lines, the same position and move. 2-3 sentences, plain text.`,
+          },
+        ]),
+        LIMITS.message
+      );
+      if (retry) {
+        response = retry;
+        rewritten = true;
+      }
+    }
   } catch (error) {
     console.error('Error generating elder response:', describeError(error));
   }
@@ -224,6 +235,7 @@ async function handleElderResponse(data, res) {
     turn,
     round,
     degraded,
+    rewritten,
   });
 }
 
