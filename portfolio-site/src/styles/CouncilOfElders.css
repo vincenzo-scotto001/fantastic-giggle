@@ -499,6 +499,42 @@
   list-style: none;
 }
 
+/* Answers grouped by position: a heading per position, its answers beneath. */
+.answer-group + .answer-group {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--butter-hairline);
+}
+
+.answer-group:first-of-type {
+  margin-top: 18px;
+}
+
+.answer-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.answer-group-label {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.answer-group-meta {
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.answer-group .answer-list {
+  margin-top: 12px;
+}
+
 .answer {
   padding: 18px;
   border: 1px solid var(--butter-hairline);

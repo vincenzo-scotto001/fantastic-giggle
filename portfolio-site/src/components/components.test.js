@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react';
 import CenzGPT from './CenzGPT';
 import PortraitBoop, { QUIPS } from './PortraitBoop';
 import ChipRain from './ChipRain';
@@ -182,6 +182,77 @@ describe('Verdict', () => {
     );
     expect(screen.getByText(/no point was awarded/i)).toBeInTheDocument();
     expect(screen.queryByText(/every final answer/i)).toBeNull();
+  });
+  test('groups answers by position: one bar per position, grouped answers, runoffs between positions', () => {
+    const elders = [
+      { id: 9, name: 'The Peter Pan' },
+      { id: 16, name: 'The Leader' },
+      { id: 10, name: 'The Adventurer' },
+      { id: 19, name: 'The Free Spirit' },
+    ];
+    const grouped = {
+      winner: 'The Peter Pan',
+      winnerId: 9,
+      reasoning: 'Spain won 3 of 4 votes. The Peter Pan held it longest, so the point goes to them.',
+      supporters: ['The Leader', 'The Adventurer', 'The Free Spirit'],
+      tally: [
+        { id: 9, name: 'The Peter Pan', votes: 2 },
+        { id: 16, name: 'The Leader', votes: 1 },
+        { id: 10, name: 'The Adventurer', votes: 1 },
+        { id: 19, name: 'The Free Spirit', votes: 0 },
+      ],
+      positions: [
+        { id: 'P1', label: 'Spain', memberIds: [9, 16], votes: 3, holderId: 9 },
+        { id: 'P2', label: 'New Zealand', memberIds: [10, 19], votes: 1, holderId: 10 },
+      ],
+      positionTally: [
+        { id: 'P1', label: 'Spain', votes: 3 },
+        { id: 'P2', label: 'New Zealand', votes: 1 },
+      ],
+      winningPositionId: 'P1',
+      grouped: true,
+      runoff: null,
+      ballots: [
+        { round: 1, voterId: 16, voter: 'The Leader', choiceId: 9, choice: 'The Peter Pan', position: 'Spain', reason: 'Sunshine.' },
+        { round: 1, voterId: 10, voter: 'The Adventurer', choiceId: 9, choice: 'The Peter Pan', position: 'Spain', reason: 'Fiesta.' },
+        { round: 1, voterId: 19, voter: 'The Free Spirit', choiceId: 16, choice: 'The Leader', position: 'Spain', reason: 'Fair.' },
+        { round: 1, voterId: 9, voter: 'The Peter Pan', choiceId: 10, choice: 'The Adventurer', position: 'New Zealand', reason: 'Volcanoes!' },
+      ],
+      closings: [
+        { id: 9, name: 'The Peter Pan', answer: 'Spain, for the late nights.', positionId: 'P1' },
+        { id: 16, name: 'The Leader', answer: 'Spain, for the public services.', positionId: 'P1' },
+        { id: 10, name: 'The Adventurer', answer: 'New Zealand, for the trails.', positionId: 'P2' },
+        { id: 19, name: 'The Free Spirit', answer: 'New Zealand, for the freedom.', positionId: 'P2' },
+      ],
+      totalBallots: 4,
+      fallback: false,
+    };
+    const { container } = render(
+      <Verdict result={grouped} winner={elders[0]} finalAnswer="Spain, for the late nights." pointsAwarded={false} council={elders} />
+    );
+    const bars = [...container.querySelectorAll('.tally-list li')].map((li) => li.textContent);
+    expect(bars).toEqual([expect.stringMatching(/^Spain3/), expect.stringMatching(/^New Zealand1/)]);
+    expect(container.querySelector('.tally-list li.is-winner')).toHaveTextContent('Spain');
+    const heads = [...container.querySelectorAll('.answer-group-head')].map((h) => h.textContent);
+    expect(heads).toEqual(['Spain3 votes · 2 elders', 'New Zealand1 vote · 2 elders']);
+    expect(container.querySelector('.answer-group-meta')).toHaveClass('num');
+    const spain = container.querySelector('.answer-group');
+    expect(within(spain).getByText('Winner')).toBeInTheDocument();
+    expect(spain.querySelectorAll('.answer')[0]).toHaveTextContent('The Peter Pan');
+    expect(screen.getByText('The Leader, The Adventurer, The Free Spirit')).toBeInTheDocument();
+
+    // a runoff between positions names the positions, not the elders standing for them
+    const withRunoff = {
+      ...grouped,
+      runoff: { candidates: ['Spain', 'New Zealand'], positionIds: ['P1', 'P2'], tally: [{ id: 'P1', label: 'Spain', votes: 2 }, { id: 'P2', label: 'New Zealand', votes: 1 }], totalBallots: 3 },
+      ballots: [...grouped.ballots, { round: 2, voterId: 19, voter: 'The Free Spirit', choiceId: 9, choice: 'The Peter Pan', position: 'Spain', reason: 'Fine, Spain.' }],
+    };
+    const again = render(
+      <Verdict result={withRunoff} winner={elders[0]} finalAnswer="Spain, for the late nights." pointsAwarded={false} council={elders} />
+    ).container;
+    const runoff = again.querySelector('.runoff');
+    expect(runoff.querySelector('li.is-winner')).toHaveTextContent('Spain');
+    expect(runoff.querySelector('.ballot-list')).toHaveTextContent('The Free Spirit backed Spain');
   });
 });
 
