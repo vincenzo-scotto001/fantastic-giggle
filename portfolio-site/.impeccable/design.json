@@ -1,0 +1,728 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T14:00:00Z",
+  "title": "Design System: Vincenzo Scotto Di Uccio",
+  "extensions": {
+    "colorMeta": {
+      "olive-950": {
+        "role": "secondary",
+        "displayName": "Olive Black",
+        "cssVar": "--olive-950",
+        "tonalRamp": [
+          "#262e12",
+          "#323c18",
+          "#3e4a1e",
+          "#55642b",
+          "#76844a",
+          "#9ba774",
+          "#c9d2a4",
+          "#eef0dc"
+        ]
+      },
+      "olive-900": {
+        "role": "secondary",
+        "displayName": "Deep Olive",
+        "cssVar": "--olive-900",
+        "tonalRamp": [
+          "#262e12",
+          "#323c18",
+          "#3e4a1e",
+          "#55642b",
+          "#76844a",
+          "#9ba774",
+          "#c9d2a4",
+          "#eef0dc"
+        ]
+      },
+      "olive": {
+        "role": "secondary",
+        "displayName": "Olive Field",
+        "cssVar": "--olive",
+        "purpose": "Opening band and footer of every page.",
+        "tonalRamp": [
+          "#262e12",
+          "#323c18",
+          "#3e4a1e",
+          "#55642b",
+          "#76844a",
+          "#9ba774",
+          "#c9d2a4",
+          "#eef0dc"
+        ]
+      },
+      "olive-700": {
+        "role": "secondary",
+        "displayName": "Olive Moss",
+        "cssVar": "--olive-700",
+        "purpose": "Working olive on butter: labels, tally bars, text buttons; the moss avatar tone.",
+        "tonalRamp": [
+          "#262e12",
+          "#323c18",
+          "#3e4a1e",
+          "#55642b",
+          "#76844a",
+          "#9ba774",
+          "#c9d2a4",
+          "#eef0dc"
+        ]
+      },
+      "on-olive": {
+        "role": "neutral",
+        "displayName": "On-Olive Cream",
+        "cssVar": "--on-olive",
+        "tonalRamp": [
+          "#4a4530",
+          "#6e6849",
+          "#958e6c",
+          "#bab392",
+          "#d9d2b2",
+          "#ece5c6",
+          "#fbf3d4",
+          "#fffbec"
+        ]
+      },
+      "on-olive-muted": {
+        "role": "neutral",
+        "displayName": "Lichen",
+        "cssVar": "--on-olive-muted",
+        "tonalRamp": [
+          "#3c4126",
+          "#575d3c",
+          "#767c58",
+          "#979d77",
+          "#b7bc97",
+          "#d6dbb6",
+          "#e8ecd0",
+          "#f6f8ea"
+        ]
+      },
+      "olive-hairline": {
+        "role": "neutral",
+        "displayName": "Olive Hairline",
+        "cssVar": "--olive-hairline",
+        "purpose": "Dividers inside olive regions."
+      },
+      "butter": {
+        "role": "tertiary",
+        "displayName": "Butter",
+        "cssVar": "--butter",
+        "purpose": "Feature cards, quip, selection, focus ring on olive.",
+        "tonalRamp": [
+          "#5c4a10",
+          "#8a6f17",
+          "#b8901f",
+          "#e2c24f",
+          "#ffde6b",
+          "#ffe995",
+          "#fff2bd",
+          "#fff6d6"
+        ]
+      },
+      "butter-300": {
+        "role": "tertiary",
+        "displayName": "Butter 300",
+        "cssVar": "--butter-300",
+        "tonalRamp": [
+          "#5c4a10",
+          "#8a6f17",
+          "#b8901f",
+          "#e2c24f",
+          "#ffde6b",
+          "#ffe995",
+          "#fff2bd",
+          "#fff6d6"
+        ],
+        "purpose": "Suggestion chips."
+      },
+      "butter-200": {
+        "role": "tertiary",
+        "displayName": "Butter 200",
+        "cssVar": "--butter-200",
+        "tonalRamp": [
+          "#5c4a10",
+          "#8a6f17",
+          "#b8901f",
+          "#e2c24f",
+          "#ffde6b",
+          "#ffe995",
+          "#fff2bd",
+          "#fff6d6"
+        ]
+      },
+      "butter-100": {
+        "role": "neutral",
+        "displayName": "Butter Ground",
+        "cssVar": "--butter-100",
+        "purpose": "Page ground.",
+        "tonalRamp": [
+          "#5c4a10",
+          "#8a6f17",
+          "#b8901f",
+          "#e2c24f",
+          "#ffde6b",
+          "#fbecb3",
+          "#fff2bd",
+          "#fff6d6"
+        ]
+      },
+      "butter-50": {
+        "role": "neutral",
+        "displayName": "Butter Surface",
+        "cssVar": "--butter-50",
+        "purpose": "Resting cards and panels.",
+        "tonalRamp": [
+          "#5c4a10",
+          "#8a6f17",
+          "#b8901f",
+          "#e2c24f",
+          "#ffde6b",
+          "#ffe995",
+          "#fff2bd",
+          "#fff6d6"
+        ]
+      },
+      "message-cream": {
+        "role": "neutral",
+        "displayName": "Message Cream",
+        "cssVar": null,
+        "purpose": "Innermost tier: debate bubbles, typing bubble, answer cards. Shipped as a literal, not yet a custom property.",
+        "tonalRamp": [
+          "#5c4a10",
+          "#8a6f17",
+          "#b8901f",
+          "#e2c24f",
+          "#ffde6b",
+          "#fff2bd",
+          "#fff6d6",
+          "#fffbea"
+        ]
+      },
+      "butter-line": {
+        "role": "neutral",
+        "displayName": "Butter Line",
+        "cssVar": "--butter-line",
+        "purpose": "Strong hairlines: inputs, ledger rules, table heads."
+      },
+      "butter-hairline": {
+        "role": "neutral",
+        "displayName": "Butter Hairline",
+        "cssVar": "--butter-hairline",
+        "purpose": "Soft hairlines: card borders, table rows."
+      },
+      "tomato": {
+        "role": "primary",
+        "displayName": "Tomato",
+        "cssVar": "--tomato",
+        "purpose": "Primary actions and winners only: buttons, winner tag, +1 point button, winning bar and answer border, landed-row chip and 9% wash; caret colour.",
+        "tonalRamp": [
+          "#3d120a",
+          "#6b2011",
+          "#a92f19",
+          "#c93b22",
+          "#de6a52",
+          "#eb9988",
+          "#f5c7bd",
+          "#fcebe7"
+        ]
+      },
+      "tomato-700": {
+        "role": "primary",
+        "displayName": "Tomato Paste",
+        "cssVar": "--tomato-700",
+        "purpose": "Primary hover; solid fill of a busy primary button; +1 beside the landed chip; hint and error text on butter.",
+        "tonalRamp": [
+          "#3d120a",
+          "#6b2011",
+          "#a92f19",
+          "#c93b22",
+          "#de6a52",
+          "#eb9988",
+          "#f5c7bd",
+          "#fcebe7"
+        ]
+      },
+      "on-tomato": {
+        "role": "neutral",
+        "displayName": "On Tomato",
+        "cssVar": "--on-tomato"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Olive Ink",
+        "cssVar": "--ink",
+        "purpose": "Body text, focus ring on butter, toast.",
+        "tonalRamp": [
+          "#1d2010",
+          "#2f331d",
+          "#45492f",
+          "#5d6146",
+          "#7a7d62",
+          "#9c9e85",
+          "#c2c3ae",
+          "#e6e6da"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "cssVar": "--ink-muted",
+        "purpose": "Secondary text, meta, placeholders.",
+        "tonalRamp": [
+          "#2a2510",
+          "#3c3517",
+          "#4f4720",
+          "#6b6237",
+          "#8a8156",
+          "#aaa27b",
+          "#cbc5a5",
+          "#ebe7d3"
+        ]
+      },
+      "sage": {
+        "role": "neutral",
+        "displayName": "Sage",
+        "cssVar": null,
+        "purpose": "Elder avatar tone only; text on it is olive-950. Shipped as a literal, not a custom property."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero H1 and page-head H1s; text-wrap balance."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles; footer title runs clamp(26px, 3vw, 34px)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Feature-card titles; project rows and verdict title scale to 28px."
+      },
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "Panel heads: chamber, standings, roster, tally."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Line under a page H1, max 46ch; Lichen on olive."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, 62-68ch in long answers."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Card descriptions, meta, intros."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons and field labels."
+      },
+      "label-caps": {
+        "displayName": "Label Caps",
+        "purpose": "Uppercase; in-log round markers (0.08em) and table heads (0.04em) only. Never a kicker above a heading."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Geist Mono with tabular numerals for dates, tallies, counts, ranks, points, timers, handles. Applied via .num."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "cssVar": "--shadow-card",
+        "value": "0 1px 2px rgba(29, 32, 16, 0.06), 0 10px 26px -8px rgba(29, 32, 16, 0.18)",
+        "purpose": "Hover lift for surface cards; chamber at rest; quip bubble."
+      },
+      {
+        "name": "raised",
+        "cssVar": "--shadow-raised",
+        "value": "0 2px 4px rgba(29, 32, 16, 0.08), 0 22px 44px -14px rgba(29, 32, 16, 0.34)",
+        "purpose": "The one card per screen to act in: CenzGPT, ask card, verdict winner; chip toast."
+      },
+      {
+        "name": "button-primary",
+        "value": "0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 14px -6px rgba(169, 47, 25, 0.6)",
+        "purpose": "Tomato-tinted glow under primary buttons only."
+      },
+      {
+        "name": "portrait",
+        "value": "0 0 0 1px rgba(251, 243, 212, 0.18), 0 14px 28px -12px rgba(0, 0, 0, 0.55)",
+        "purpose": "Hero portrait on olive."
+      },
+      {
+        "name": "focus-field",
+        "value": "0 0 0 3px rgba(29, 32, 16, 0.12)",
+        "purpose": "Field focus halo, paired with an ink border."
+      },
+      {
+        "name": "chip-drop",
+        "value": "drop-shadow(0 6px 6px rgba(29, 32, 16, 0.28))",
+        "purpose": "Filter on falling poker chips (easter egg)."
+      }
+    ],
+    "focus": {
+      "outline": "2px solid var(--focus-ring)",
+      "offset": "3px",
+      "radius": "6px",
+      "ringOnButter": "var(--ink)",
+      "ringOnOlive": "var(--butter)"
+    },
+    "motion": [
+      {
+        "name": "ease-out",
+        "cssVar": "--ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every functional transition and entrance."
+      },
+      {
+        "name": "ease-spring",
+        "cssVar": "--ease-spring",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Easter eggs only: portrait tilt, quip pop, chip toast."
+      },
+      {
+        "name": "duration-control",
+        "value": "0.18s",
+        "purpose": "Debate messages, verdict, CenzGPT reply and card growth (0.5s grid-rows), landed chip drop (0.6s, 0.2s delay)."
+      },
+      {
+        "name": "duration-card",
+        "value": "0.25s",
+        "purpose": "Card hover lift, row highlights, chevrons."
+      },
+      {
+        "name": "duration-settle",
+        "value": "1.2s",
+        "purpose": "Landed standings row wash settling from 22% to 9% tomato."
+      },
+      {
+        "name": "chip-land",
+        "value": "@keyframes chip-land { from { opacity: 0; transform: translateY(-12px) scale(0.6); } to { opacity: 1; transform: none; } }",
+        "purpose": "The point chip dropping into the landed row; 0.6s var(--ease-out) 0.2s."
+      },
+      {
+        "name": "row-land",
+        "value": "@keyframes row-land { from { background-color: rgba(201, 59, 34, 0.22); } to { background-color: rgba(201, 59, 34, 0.09); } }",
+        "purpose": "Landed row wash settle; 1.2s var(--ease-out)."
+      },
+      {
+        "name": "duration-enter",
+        "value": "0.45s-0.6s",
+        "purpose": "Debate messages, verdict, CenzGPT reply and card growth (0.5s grid-rows)."
+      },
+      {
+        "name": "duration-tally",
+        "value": "0.9s",
+        "purpose": "Tally bars growing from the left."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce) { animation-duration: 0.001ms; animation-iteration-count: 1; transition-duration: 0.001ms; scroll-behavior: auto }",
+        "purpose": "Global collapse; chip rain renders the toast without chips."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "560px",
+        "purpose": "Single-column project cards, stacked CenzGPT field, 88px portrait."
+      },
+      {
+        "name": "council-sm",
+        "value": "680px",
+        "purpose": "Council side rail one-up; tally names wrap in a minmax(0,136px) column; +1 point button goes full width with a 10px radius; ask button fills the foot."
+      },
+      {
+        "name": "md",
+        "value": "760px",
+        "purpose": "Nav collapses to menu toggle; footer stacks; contact rows switch to a grid-area layout with the handle under the description."
+      },
+      {
+        "name": "lg",
+        "value": "900px",
+        "purpose": "Hero and council head become one column in story order."
+      },
+      {
+        "name": "xl",
+        "value": "1080px",
+        "purpose": "Project cards two-up; council rail moves beneath."
+      }
+    ],
+    "layout": {
+      "container": "var(--container) = 1240px",
+      "gutter": "var(--gutter) = clamp(20px, 5vw, 72px)",
+      "section": "clamp(56px, 8vw, 96px) vertical",
+      "pageHead": "clamp(40px, 6vw, 72px) top, clamp(48px, 7vw, 88px) bottom",
+      "headerHeight": "84px (68px under 760px)",
+      "councilRail": "360px"
+    },
+    "illustration": {
+      "icons": "One SVG set on a 24px grid, 1.75 stroke, round caps and joins (src/components/Icon.js).",
+      "medals": {
+        "1": {
+          "face": "#ffde6b",
+          "rim": "#b8901f",
+          "ribbon": "#c93b22"
+        },
+        "2": {
+          "face": "#e4e6d6",
+          "rim": "#8f9472",
+          "ribbon": "#3e4a1e"
+        },
+        "3": {
+          "face": "#e6a071",
+          "rim": "#a5592c",
+          "ribbon": "#55642b"
+        }
+      },
+      "avatarTones": [
+        "olive",
+        "butter",
+        "moss",
+        "ink",
+        "sage"
+      ],
+      "avatarToneColors": {
+        "olive": [
+          "var(--olive)",
+          "var(--butter)"
+        ],
+        "butter": [
+          "var(--butter)",
+          "var(--ink)"
+        ],
+        "moss": [
+          "var(--olive-700)",
+          "var(--on-olive)"
+        ],
+        "ink": [
+          "var(--ink)",
+          "var(--butter-50)"
+        ],
+        "sage": [
+          "#c9d2a4",
+          "var(--olive-950)"
+        ]
+      },
+      "pokerChip": {
+        "source": "src/components/PokerChip.js (shared by ChipRain, the verdict points button and the landed standings row)",
+        "full": "viewBox 40; face r19; dashed edge r16.5 stroke 5 dasharray 5.2 4.2; inner face r10.5 with 1.5 edge stroke; rgba(0,0,0,.18) rim. Chip rain, and the 20px butter/olive chip in the points button.",
+        "flat": "Small sizes: face r19; four bold edge marks r15.5 stroke 7 dasharray 8.2 16.1 offset 4.1; ring r9 stroke 2.5; no fine dashes. Landed row at 20px, tomato/white.",
+        "pairings": [
+          [
+            "#c93b22",
+            "#ffffff"
+          ],
+          [
+            "#3e4a1e",
+            "#ffde6b"
+          ],
+          [
+            "#ffde6b",
+            "#3e4a1e"
+          ],
+          [
+            "#1d2010",
+            "#fbf3d4"
+          ]
+        ]
+      }
+    },
+    "easterEggs": [
+      {
+        "name": "Portrait boop",
+        "trigger": "Press the hero portrait (a real button).",
+        "behaviour": "Spring tilt on hover; 0.5s squash-and-stretch on press; butter speech bubble announces one of eight elder heckles via a polite live region for 2.8s."
+      },
+      {
+        "name": "Konami chip rain",
+        "trigger": "Up Up Down Down Left Right Left Right B A on any page.",
+        "behaviour": "34 drawn poker chips fall for up to 3.6s behind pointer-events: none; ink toast 'Jackpot. The Gambler approves.' springs in. Reduced motion: toast only."
+      },
+      {
+        "name": "Console greeting",
+        "trigger": "Open DevTools.",
+        "behaviour": "Butter-on-olive styled line pointing to the source and hinting at the Konami code."
+      }
+    ],
+    "states": {
+      "buttonBusy": "A primary button is disabled only while working: tomato-700 fill, no glow, cursor: progress; never faded.",
+      "emptySubmit": "Empty submit stays enabled; pressing it focuses the field and shows a 14px/550 tomato-700 hint (.cenz-hint, .ask-hint) in a polite live region.",
+      "statusPill": "The live tag never wraps; the chamber head wraps so the pill drops under the title at narrow widths.",
+      "footerOnContact": "The footer omits its link row on /contact, where the links are listed in full.",
+      "answerHeader": "Above 680px: flex row, the vote count pushed right with margin-left: auto. At 680px and below: grid with grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'avatar name tag' 'avatar votes tag'; column-gap: 12px; row-gap: 1px. The name sits at align-self: end; the vote count (muted ink, 13px, mono) at align-self: start with margin-left: 0; the Winner tag at align-self: center. At all widths the vote count is white-space: nowrap and the Winner tag is flex: none."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Tomato action; when busy it is disabled, solid tomato-700, no glow, progress cursor.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Meet the Council of Elders <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button> <button class=\"ds-btn ds-btn-primary\" disabled>Thinking…</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid transparent; font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1; letter-spacing: -0.005em; cursor: pointer; transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary { background: var(--tomato, #c93b22); color: var(--on-tomato, #ffffff); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 14px -6px rgba(169, 47, 25, 0.6); } .ds-btn-primary:hover { background: var(--tomato-700, #a92f19); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; } .ds-btn:disabled { cursor: progress; } .ds-btn-primary:disabled { background: var(--tomato-700, #a92f19); box-shadow: none; } .ds-btn:active:disabled { transform: none; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on butter; ink border firms on hover.",
+      "html": "<button class=\"ds-btn-outline\">Read on Medium <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid rgba(29, 32, 16, 0.28); background: transparent; color: var(--ink, #1d2010); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-outline:hover { border-color: var(--ink, #1d2010); background: rgba(29, 32, 16, 0.04); } .ds-btn-outline:active { transform: translateY(1px); } .ds-btn-outline:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; }"
+    },
+    {
+      "name": "Outline Button on Olive",
+      "kind": "button",
+      "refersTo": "button-outline-on-olive",
+      "description": "Secondary action inside the olive band.",
+      "html": "<div class=\"ds-olive\"><button class=\"ds-btn-olive\">Read on Medium</button></div>",
+      "css": ".ds-olive { background: var(--olive, #3e4a1e); padding: 24px; border-radius: 12px; } .ds-btn-olive { min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid rgba(251, 243, 212, 0.45); background: transparent; color: var(--on-olive, #fbf3d4); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-olive:hover { border-color: var(--on-olive, #fbf3d4); background: rgba(251, 243, 212, 0.08); } .ds-btn-olive:focus-visible { outline: 2px solid var(--butter, #ffde6b); outline-offset: 3px; }"
+    },
+    {
+      "name": "CenzGPT Ask Card",
+      "kind": "card",
+      "refersTo": "card-feature",
+      "description": "Raised butter feature card with composite field, inline tomato button and suggestion chips.",
+      "html": "<div class=\"ds-cenz\"><h3 class=\"ds-cenz-title\">Ask CenzGPT</h3><p class=\"ds-cenz-intro\">A chatbot that answers questions about my work and background.</p><form class=\"ds-cenz-form\" onsubmit=\"return false\"><input class=\"ds-cenz-input\" placeholder=\"Ask me anything about my work\" aria-label=\"Question\"><button class=\"ds-cenz-ask\">Ask</button></form><ul class=\"ds-chips\"><li><button class=\"ds-chip\">Where did Vincenzo study?</button></li><li><button class=\"ds-chip\">What has he built?</button></li></ul></div>",
+      "css": ".ds-cenz { max-width: 520px; padding: 30px; border-radius: 18px; background: var(--butter, #ffde6b); color: var(--ink, #1d2010); box-shadow: 0 2px 4px rgba(29, 32, 16, 0.08), 0 22px 44px -14px rgba(29, 32, 16, 0.34); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); } .ds-cenz-title { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -0.025em; } .ds-cenz-intro { margin: 6px 0 0; color: var(--ink-muted, #4f4720); font-size: 15px; } .ds-cenz-form { display: flex; gap: 8px; margin-top: 20px; padding: 6px 6px 6px 16px; border: 1px solid var(--butter-line, #e2c24f); border-radius: 12px; background: var(--butter-200, #fff2bd); transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-cenz-form:focus-within { border-color: var(--ink, #1d2010); box-shadow: 0 0 0 3px rgba(29, 32, 16, 0.12); } .ds-cenz-input { flex: 1; border: 0; background: transparent; font: inherit; font-size: 16px; color: inherit; outline: none; caret-color: var(--tomato, #c93b22); } .ds-cenz-input::placeholder { color: var(--ink-muted, #4f4720); } .ds-cenz-ask { min-height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--tomato, #c93b22); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-cenz-ask:hover { background: var(--tomato-700, #a92f19); } .ds-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; } .ds-chip { padding: 7px 13px; border: 1px solid var(--butter-line, #e2c24f); border-radius: 999px; background: var(--butter-300, #ffe995); color: var(--ink-muted, #4f4720); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-chip:hover { background: var(--butter-50, #fff6d6); border-color: var(--ink-muted, #4f4720); color: var(--ink, #1d2010); } .ds-chip:focus-visible, .ds-cenz-ask:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; }"
+    },
+    {
+      "name": "Project Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Flat butter-50 surface with a hairline; lifts on hover.",
+      "html": "<a class=\"ds-card\" href=\"#\"><h3>StackTrack</h3><p>A poker tournament tracking app with features for logging tournaments, buy-ins, and cash-outs.</p><span class=\"ds-card-meta\">React · Supabase</span><span class=\"ds-card-link\">Open the app</span></a>",
+      "css": ".ds-card { display: flex; flex-direction: column; max-width: 300px; min-height: 210px; padding: 22px; border: 1px solid var(--butter-hairline, #ecd68a); border-radius: 16px; background: var(--butter-50, #fff6d6); color: var(--ink, #1d2010); text-decoration: none; font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s; } .ds-card:hover { transform: translateY(-3px); border-color: var(--butter-line, #e2c24f); box-shadow: 0 1px 2px rgba(29, 32, 16, 0.06), 0 10px 26px -8px rgba(29, 32, 16, 0.18); } .ds-card:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; } .ds-card h3 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; } .ds-card p { margin: 6px 0 0; color: var(--ink-muted, #4f4720); font-size: 15px; line-height: 1.5; } .ds-card-meta { margin-top: 14px; color: var(--ink-muted, #4f4720); font-size: 13px; } .ds-card-link { margin-top: auto; padding-top: 18px; font-size: 14px; font-weight: 600; }"
+    },
+    {
+      "name": "Site Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Nav plates on the olive band; current page on a cream wash.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">CV</a><a href=\"#\">Projects</a><a href=\"#\">The Council</a><a href=\"#\">Contact</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 4px; padding: 20px; background: var(--olive, #3e4a1e); border-radius: 12px; font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); } .ds-nav a { padding: 8px 14px; border-radius: 8px; color: var(--on-olive-muted, #d6dbb6); font-size: 15px; font-weight: 500; text-decoration: none; transition: color 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-nav a:hover { color: var(--on-olive, #fbf3d4); background: rgba(251, 243, 212, 0.08); } .ds-nav a[aria-current='page'] { color: var(--on-olive, #fbf3d4); font-weight: 600; background: rgba(251, 243, 212, 0.12); } .ds-nav a:focus-visible { outline: 2px solid var(--butter, #ffde6b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Debate Message",
+      "kind": "custom",
+      "refersTo": "message-bubble",
+      "description": "Elder initials avatar (olive, butter, moss, ink or sage; never tomato) plus a speech-cornered cream bubble; slides up on entry.",
+      "html": "<div class=\"ds-msg\"><span class=\"ds-avatar\" aria-hidden=\"true\">CT</span><div class=\"ds-bubble\"><span class=\"ds-elder\">The Conspiracy Theorist</span><p>Convenient that nobody asks who benefits from this question.</p></div></div>",
+      "css": ".ds-msg { display: flex; gap: 12px; max-width: 560px; font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); color: var(--ink, #1d2010); animation: ds-msg-in 0.45s cubic-bezier(0.16, 1, 0.3, 1); } .ds-avatar { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: var(--olive, #3e4a1e); color: var(--butter, #ffde6b); font-size: 13px; font-weight: 700; letter-spacing: 0.02em; } .ds-bubble { padding: 12px 16px; border: 1px solid var(--butter-hairline, #ecd68a); border-radius: 4px 16px 16px 16px; background: #fffbea; } .ds-elder { font-size: 13px; font-weight: 650; color: var(--olive-700, #55642b); } .ds-bubble p { margin: 3px 0 0; font-size: 15.5px; line-height: 1.55; } @keyframes ds-msg-in { from { opacity: 0; transform: translateY(8px); } } @media (prefers-reduced-motion: reduce) { .ds-msg { animation: none; } }"
+    },
+    {
+      "name": "Vote Tally",
+      "kind": "custom",
+      "refersTo": "tally-bar",
+      "description": "Name, pill track, mono count; olive-700 bars, tomato for the winner, grown on ease-out. Names wrap at 680px and below instead of truncating.",
+      "html": "<ul class=\"ds-tally\"><li class=\"is-winner\"><span>The Sage</span><span class=\"ds-track\"><span class=\"ds-bar\" style=\"--share:0.57\"></span></span><span class=\"ds-count\">4</span></li><li><span>The Contrarian</span><span class=\"ds-track\"><span class=\"ds-bar\" style=\"--share:0.29\"></span></span><span class=\"ds-count\">2</span></li><li><span>The Gambler</span><span class=\"ds-track\"><span class=\"ds-bar\" style=\"--share:0.14\"></span></span><span class=\"ds-count\">1</span></li></ul>",
+      "css": ".ds-tally { display: grid; gap: 10px; max-width: 520px; margin: 0; padding: 20px; list-style: none; background: var(--butter-50, #fff6d6); border: 1px solid var(--butter-hairline, #ecd68a); border-radius: 18px; font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 14.5px; color: var(--ink, #1d2010); } .ds-tally li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 32px; gap: 14px; align-items: center; } .ds-tally li.is-winner > span:first-child { font-weight: 650; } .ds-track { height: 12px; border-radius: 999px; background: var(--butter-200, #fff2bd); overflow: hidden; } .ds-bar { display: block; height: 100%; border-radius: inherit; background: var(--olive-700, #55642b); transform-origin: left center; transform: scaleX(var(--share)); animation: ds-bar-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; } .ds-tally li.is-winner .ds-bar { background: var(--tomato, #c93b22); } .ds-count { text-align: right; font-family: var(--font-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; } @media (max-width: 680px) { .ds-tally li { grid-template-columns: minmax(0, 136px) minmax(48px, 1fr) 26px; gap: 10px; } .ds-tally li > span:first-child { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; } } @keyframes ds-bar-grow { from { transform: scaleX(0); } } @media (prefers-reduced-motion: reduce) { .ds-bar { animation: none; } }"
+    },
+    {
+      "name": "Winner Tag",
+      "kind": "chip",
+      "refersTo": "tag-winner",
+      "description": "The only tomato chip: it marks a winner.",
+      "html": "<span class=\"ds-winner-tag\">Winner</span>",
+      "css": ".ds-winner-tag { display: inline-block; flex: none; padding: 2px 8px; border-radius: 999px; background: var(--tomato, #c93b22); color: var(--on-tomato, #ffffff); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 11.5px; font-weight: 650; letter-spacing: 0.02em; }"
+    },
+    {
+      "name": "Points Awarded Button",
+      "kind": "button",
+      "refersTo": "points-awarded",
+      "description": "Tomato pill with a butter/olive poker chip, label and arrow; full width with a 10px radius at 680px and below; scrolls to and focuses the landed standings row.",
+      "html": "<button type=\"button\" class=\"ds-points\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"20\" r=\"19\" fill=\"#ffde6b\"/><circle cx=\"20\" cy=\"20\" r=\"16.5\" fill=\"none\" stroke=\"#3e4a1e\" stroke-width=\"5\" stroke-dasharray=\"5.2 4.2\"/><circle cx=\"20\" cy=\"20\" r=\"10.5\" fill=\"#ffde6b\" stroke=\"#3e4a1e\" stroke-width=\"1.5\"/><circle cx=\"20\" cy=\"20\" r=\"19\" fill=\"none\" stroke=\"rgba(0,0,0,.18)\" stroke-width=\"1\"/></svg><span class=\"ds-points-label\">+1 point awarded to The Sage</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-points { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border: 0; border-radius: 999px; background: var(--tomato, #c93b22); color: var(--on-tomato, #ffffff); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-points svg { flex: none; } .ds-points svg:last-child { transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-points:hover { background: var(--tomato-700, #a92f19); } .ds-points:hover svg:last-child { transform: translateX(2px); } .ds-points:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; } @media (max-width: 680px) { .ds-points { display: flex; width: 100%; border-radius: 10px; padding: 10px 14px 10px 10px; } .ds-points-label { flex: 1; } }"
+    },
+    {
+      "name": "Standings Landed Row",
+      "kind": "custom",
+      "refersTo": "standings-row-landed",
+      "description": "The row where the point landed: set apart only by a 9% tomato wash, the flat 20px chip with +1 after the name, and a 650 name; chip drops, wash settles; ink outline when focused.",
+      "html": "<table class=\"ds-standings\"><thead><tr><th>Rank</th><th>Elder</th><th class=\"ds-pts\">Points</th></tr></thead><tbody><tr><td class=\"ds-num\">6</td><td>The Gambler</td><td class=\"ds-num ds-pts\">3</td></tr><tr class=\"is-landed\" tabindex=\"-1\"><td class=\"ds-num\">7</td><td class=\"ds-name\">The Philosopher<span class=\"ds-landed\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"20\" r=\"19\" fill=\"#c93b22\"/><circle cx=\"20\" cy=\"20\" r=\"15.5\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-dasharray=\"8.2 16.1\" stroke-dashoffset=\"4.1\"/><circle cx=\"20\" cy=\"20\" r=\"9\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.5\"/></svg>+1</span></td><td class=\"ds-num ds-pts\">1</td></tr></tbody></table>",
+      "css": ".ds-standings { width: 100%; max-width: 420px; border-collapse: collapse; background: var(--butter-50, #fff6d6); color: var(--ink, #1d2010); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 15px; } .ds-standings th { padding: 8px; border-bottom: 1px solid var(--butter-line, #e2c24f); color: var(--ink-muted, #4f4720); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; text-align: left; } .ds-standings td { padding: 10px 8px; border-bottom: 1px solid var(--butter-hairline, #ecd68a); } .ds-pts { text-align: right !important; } .ds-num { font-family: var(--font-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; font-weight: 650; } .ds-standings tr.is-landed td { background: rgba(201, 59, 34, 0.09); animation: ds-row-land 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; } .ds-name { font-weight: 650; } .ds-landed { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; color: var(--tomato-700, #a92f19); font-size: 13px; font-weight: 700; vertical-align: -5px; white-space: nowrap; animation: ds-chip-land 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; } .ds-standings tr.is-landed:focus { outline: 2px solid var(--ink, #1d2010); outline-offset: -2px; } @keyframes ds-chip-land { from { opacity: 0; transform: translateY(-12px) scale(0.6); } to { opacity: 1; transform: none; } } @keyframes ds-row-land { from { background-color: rgba(201, 59, 34, 0.22); } to { background-color: rgba(201, 59, 34, 0.09); } } @media (prefers-reduced-motion: reduce) { .ds-landed, .ds-standings tr.is-landed td { animation: none; } }"
+    },
+    {
+      "name": "Portrait Boop",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Easter egg: the portrait is a button that tilts on the spring and squishes on press while a butter quip appears.",
+      "html": "<div class=\"ds-boop-wrap\"><button class=\"ds-portrait\" aria-label=\"Poke the portrait\"><span>VS</span></button><p class=\"ds-quip\" role=\"status\"><strong>The Gambler:</strong> Ten bucks says you press it again.</p></div>",
+      "css": ".ds-boop-wrap { display: flex; align-items: center; gap: 16px; padding: 24px; background: var(--olive, #3e4a1e); border-radius: 12px; font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); } .ds-portrait { width: 112px; height: 112px; flex: none; border: 0; border-radius: 26px; background: var(--olive-700, #55642b); color: var(--on-olive, #fbf3d4); font-size: 28px; font-weight: 680; box-shadow: 0 0 0 1px rgba(251, 243, 212, 0.18), 0 14px 28px -12px rgba(0, 0, 0, 0.55); cursor: pointer; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); } .ds-portrait:hover { transform: rotate(-3deg) scale(1.03); } .ds-portrait:active { transform: scale(0.88, 1.08); } .ds-portrait:focus-visible { outline: 2px solid var(--butter, #ffde6b); outline-offset: 3px; } .ds-quip { position: relative; max-width: 260px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--butter, #ffde6b); color: var(--ink, #1d2010); font-size: 14px; line-height: 1.4; box-shadow: 0 1px 2px rgba(29, 32, 16, 0.06), 0 10px 26px -8px rgba(29, 32, 16, 0.18); } .ds-quip::before { content: ''; position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; background: var(--butter, #ffde6b); transform: translateY(-50%) rotate(45deg); border-radius: 2px; } @media (prefers-reduced-motion: reduce) { .ds-portrait { transition: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Olive and Butter, Played Straight",
+    "overview": "The familiar portfolio layout (header, hero, project grid, footer) executed at product-company polish, with colour owning whole regions instead of decorating an off-white page. A deep olive field opens every page and closes it in the footer; between them, butter grounds hold the working surfaces where visitors actually do things (CenzGPT, the Council chamber, project cards, CV rows). Tomato is the one hot colour and it means exactly two things: this is the action, or this one won.\n\nDensity is calm and generous: one container (1240px plus fluid gutters), large display type tightly tracked, soft tinted shadows that lift only the cards you are meant to use. Everything is drawn: one stroked SVG icon set, drawn medals, drawn poker chips. Personality lives in the experiments and the easter eggs (a portrait that squishes when poked and an elder who heckles you, Konami-code chip rain, a console greeting), never in the facts or in the way of content.\n\nMotion has one grammar, an exponential ease-out from a visible default, with a spring reserved for the easter eggs. Reduced motion collapses every animation and transition to an instant.",
+    "keyCharacteristics": [
+      "Olive band top and bottom of every page; butter between.",
+      "Tomato only on primary actions and winners.",
+      "Geist Variable everywhere; Geist Mono only for data.",
+      "Warm hairlines tinted from their own ground, never grey.",
+      "Soft, ink-tinted, offset-down shadows on interactive cards only.",
+      "Drawn SVG for every icon and illustration; no emoji.",
+      "Easter eggs are springy, accessible, and never block."
+    ],
+    "rules": [
+      {
+        "name": "The Tomato Rule",
+        "body": "In interface chrome tomato means \"act here\" or \"this won\", nothing else. A screen with no primary action and no winner shows no tomato. Drawn illustrations (medals, poker chips) may use the full palette; the poker chip doubles as the point token, so a chip in chrome always means a point won.",
+        "section": "colors"
+      },
+      {
+        "name": "The Region Rule",
+        "body": "Olive owns the opening band and the footer; butter owns everything between. Do not float olive cards on butter grounds except as small tiles (contact icons, avatars, the active live tag).",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Hairline Rule",
+        "body": "A hairline takes its colour from the ground it sits on: butter-line / butter-hairline on butter, olive-hairline on olive. Never neutral grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Is Data Rule",
+        "body": "Geist Mono is applied through the data style and only to values a visitor might compare or count. Never set prose, headings or buttons in mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tighter-As-Larger Rule",
+        "body": "Headings use negative tracking that grows with size (-0.015em at 17px to -0.035em at display). Body text is untracked.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lift Means Use Rule",
+        "body": "Raised is reserved for the one card per screen a visitor should act in. Everything else is flat or takes Card on hover.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Spring Is Play Rule",
+        "body": "The overshooting spring belongs to the easter eggs. Functional UI (buttons, cards, the debate, the verdict) always uses ease-out.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do open every page with the olive band (.on-olive) and close it with the olive footer; keep working surfaces on butter.",
+      "Do spend tomato only on the primary action and on the winner (tag, points button, winning bar, winning answer border, the landed row's chip and wash).",
+      "Do keep a working primary button solid tomato-700 with a progress cursor, and leave an empty submit enabled so it can focus the field and show a tomato-700 hint.",
+      "Do use the shared drawn poker chip as the point token wherever a point is won or shown landing.",
+      "Do set dates, counts, ranks, points and timers in Geist Mono with tabular numerals, and nothing else.",
+      "Do tint every hairline from its ground (butter-line or butter-hairline on butter, olive-hairline on olive).",
+      "Do use the shared 24px, 1.75-stroke SVG icon set and drawn SVG for medals and illustrations.",
+      "Do lift only the card a visitor should act in with the Raised shadow; give list cards Card on hover.",
+      "Do animate with ease-out from a visible default, and confirm every motion collapses under prefers-reduced-motion.",
+      "Do keep easter eggs accessible (real buttons, live regions), non-blocking (pointer-events: none overlays) and springy."
+    ],
+    "donts": [
+      "Don't use emoji for icons, medals or status.",
+      "Don't use tomato for decoration, emphasis, links or a second accent in interface chrome.",
+      "Don't introduce neutral greys; every neutral is ink, muted ink, or a butter or olive tint.",
+      "Don't use the spring curve on functional UI.",
+      "Don't set prose, headings or buttons in Geist Mono.",
+      "Don't place uppercase label-caps text above a heading as a kicker; it is for in-log round markers and table heads only.",
+      "Don't use hard, unblurred offset shadows; depth is soft and ink-tinted.",
+      "Don't fade a primary button to low opacity to show it is busy or unavailable.",
+      "Don't mark a row's or card's state with a one-sided stripe (an inset or border on one edge); use a wash, a mark and weight."
+    ]
+  }
+}

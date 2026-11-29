@@ -135,3 +135,26 @@ test('periodic leaderboard refreshes update in place instead of showing "Loading
   await act(async () => { resolveRefresh({ ok: true, status: 200, json: async () => ({ elders: [{ id: 3, name: 'The Contrarian', points: 8 }] }) }); });
   expect(screen.getAllByText('8').length).toBeGreaterThan(0);
 });
+
+test('submitting with an empty box points to the input instead of doing nothing', async () => {
+  mockOrchestrate = jest.fn();
+  render(<CouncilOfEldersWithAPI />);
+  const button = screen.getByRole('button', { name: /submit to council/i });
+  expect(button).not.toBeDisabled();
+  fireEvent.click(button);
+  expect(screen.getByText(/type a question for the council first/i)).toBeInTheDocument();
+  expect(screen.getByPlaceholderText(/ask the council/i)).toHaveFocus();
+  expect(mockOrchestrate).not.toHaveBeenCalled();
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+});
+
+test('the awarded point lands on the winner\'s leaderboard row', async () => {
+  mockOrchestrate = jest.fn(finishWith({ reasoning: 'Won 4 of 7 votes.', pointsAwarded: true }));
+  const { container } = render(<CouncilOfEldersWithAPI />);
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  ask();
+  fireEvent.click(await screen.findByRole('button', { name: /see the standings/i }));
+  const row = container.querySelector('#standing-3');
+  expect(row).toHaveClass('is-landed');
+  expect(row).toHaveFocus();
+});

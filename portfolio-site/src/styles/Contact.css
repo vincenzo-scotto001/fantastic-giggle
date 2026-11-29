@@ -1,55 +1,100 @@
-/* Container styling */
-.contact-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-    text-align: left;
+.contact-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  border: 1px solid var(--butter-hairline);
+  border-radius: 16px;
+  background: var(--butter-50);
+  text-decoration: none;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), border-color 0.25s;
+}
+
+.contact-row:hover {
+  transform: translateY(-2px);
+  border-color: var(--butter-line);
+  box-shadow: var(--shadow-card);
+}
+
+.contact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--olive);
+  color: var(--butter);
+}
+
+.contact-text {
+  display: grid;
+  gap: 2px;
+}
+
+.contact-text strong {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.contact-text span {
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.contact-handle {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.contact-arrow {
+  color: var(--ink-muted);
+  transition: transform 0.2s var(--ease-out), color 0.2s;
+}
+
+.contact-row:hover .contact-arrow {
+  color: var(--ink);
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 760px) {
+  .contact-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon text arrow'
+      'icon handle arrow';
+    column-gap: 14px;
+    row-gap: 4px;
+    padding: 16px;
   }
-  
-  /* Main title styling */
-  .contact-container h1 {
-    font-size: 2rem;
-    margin-bottom: 20px;
-    color: #ECDFCC;
+
+  .contact-icon {
+    grid-area: icon;
   }
-  
-  /* Contact item styling */
-  .contact-item {
-    background-color: #f9f9f9;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    padding: 15px;
-    margin: 15px 0;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    text-align: left;
+
+  .contact-text {
+    grid-area: text;
   }
-  
-  /* Title for each contact item */
-  .contact-item h2 {
-    margin: 0;
-    font-size: 1.3rem;
-    color: #333;
+
+  .contact-arrow {
+    grid-area: arrow;
   }
-  
-  /* Contact description text */
-  .contact-item p {
-    margin: 5px 0;
-    color: #555;
+
+  /* The address and handles stay readable on phones, under the description. */
+  .contact-handle {
+    grid-area: handle;
+    color: var(--ink);
+    font-size: 13px;
+    overflow-wrap: anywhere;
   }
-  
-  /* Link button styling */
-  .contact-link {
-    display: inline-block;
-    margin-top: 10px;
-    padding: 8px 16px;
-    color: white;
-    background-color: #007bff;
-    text-decoration: none;
-    border-radius: 4px;
-    transition: background-color 0.3s;
-  }
-  
-  .contact-link:hover {
-    background-color: #0056b3;
-  }
-  
+}

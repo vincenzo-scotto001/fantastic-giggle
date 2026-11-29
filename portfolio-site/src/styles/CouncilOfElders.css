@@ -1,496 +1,963 @@
-/* ===========================================
-   Council of Elders - Simple Single-Column Layout
-   =========================================== */
+/* =============================================================================
+   The Council of Elders
+   ============================================================================= */
 
-:root {
-  --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --gradient-gold: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
-  --gradient-success: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
-  --bg-panel: rgba(255, 255, 255, 0.95);
-  --bg-subtle: #f7fafc;
-  --border-color: #e2e8f0;
-  --text-dark: #2d3748;
-  --text-medium: #4a5568;
-  --text-light: #718096;
-  --accent: #667eea;
+/* ---- header: olive band with the question card ------------------------------------ */
+
+.council-head-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: end;
 }
 
-/* ===========================================
-   Main Container
-   =========================================== */
+.council-head .lede {
+  max-width: 44ch;
+}
 
-.council-container {
-  max-width: 800px;
-  margin: 0 auto;
+.ask-card {
   padding: 20px;
-  background: var(--gradient-primary);
+  border-radius: var(--r-lg);
+  background: var(--butter);
+  color: var(--ink);
+  box-shadow: var(--shadow-raised);
+  --focus-ring: var(--ink);
 }
 
-/* ===========================================
-   Shared Panel Styles
-   =========================================== */
-
-.elders-panel,
-.debate-panel,
-.leaderboard-panel {
-  background: var(--bg-panel);
-  border-radius: 12px;
-  margin-bottom: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  overflow: hidden;
-}
-
-/* ===========================================
-   Collapsible Sections (Elders & Leaderboard)
-   =========================================== */
-
-.elders-panel h2,
-.leaderboard-panel h2 {
-  margin: 0;
-  padding: 16px;
-  color: var(--text-dark);
-  font-size: 18px;
-  font-weight: 700;
-  background: var(--bg-subtle);
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  user-select: none;
-  transition: background 0.2s;
-}
-
-.elders-panel h2:hover,
-.leaderboard-panel h2:hover {
-  background: #edf2f7;
-}
-
-/* Arrow indicator for collapsible */
-.elders-panel h2::after,
-.leaderboard-panel h2::after {
-  content: '▼';
-  font-size: 12px;
-  transition: transform 0.3s;
-}
-
-.elders-panel.collapsed h2::after,
-.leaderboard-panel.collapsed h2::after {
-  transform: rotate(-90deg);
-}
-
-/* Collapsible content wrapper */
-.elders-table-container,
-.leaderboard-container {
-  max-height: 300px;
-  overflow-y: auto;
-  transition: max-height 0.3s ease, padding 0.3s ease;
-}
-
-.elders-panel.collapsed .elders-table-container,
-.leaderboard-panel.collapsed .leaderboard-container {
-  max-height: 0;
-  overflow: hidden;
-}
-
-/* ===========================================
-   Tables (Elders & Leaderboard)
-   =========================================== */
-
-.elders-table,
-.leaderboard-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-.elders-table th,
-.elders-table td,
-.leaderboard-table th,
-.leaderboard-table td {
-  padding: 12px 16px;
-  text-align: left;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.elders-table th,
-.leaderboard-table th {
+.ask-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--text-medium);
-  background: var(--bg-subtle);
-  position: sticky;
-  top: 0;
-}
-
-.elders-table tr:hover,
-.leaderboard-table tr:hover {
-  background: var(--bg-subtle);
-}
-
-.elders-table tr.selected {
-  background: #bee3f8;
-}
-
-.elder-name,
-.leader-name {
-  font-weight: 600;
-  color: var(--text-dark);
-}
-
-.elder-description {
-  font-size: 13px;
-  color: var(--text-medium);
-  line-height: 1.4;
-}
-
-/* Leaderboard specific */
-.leaderboard-table tr.rank-1 {
-  background: linear-gradient(90deg, rgba(255, 215, 0, 0.3) 0%, transparent 100%);
-}
-
-.leaderboard-table tr.rank-2 {
-  background: linear-gradient(90deg, rgba(192, 192, 192, 0.3) 0%, transparent 100%);
-}
-
-.leaderboard-table tr.rank-3 {
-  background: linear-gradient(90deg, rgba(205, 127, 50, 0.3) 0%, transparent 100%);
-}
-
-.rank {
-  font-weight: 700;
-  text-align: center;
-  font-size: 16px;
-}
-
-.points {
-  font-weight: 700;
-  color: var(--accent);
-  text-align: center;
-}
-
-.leaderboard-more {
-  text-align: center;
-  padding: 12px;
-  color: var(--text-light);
-  font-style: italic;
-  font-size: 13px;
-}
-
-/* ===========================================
-   Debate Panel (Main Focus)
-   =========================================== */
-
-.debate-panel {
-  padding: 20px;
-}
-
-.debate-panel h2 {
-  margin: 0 0 16px 0;
-  padding-bottom: 12px;
-  color: var(--text-dark);
-  font-size: 20px;
-  font-weight: 700;
-  text-align: center;
-  border-bottom: 2px solid var(--border-color);
-}
-
-/* Question Input */
-.question-input-container {
-  margin-bottom: 20px;
 }
 
 .question-input {
+  display: block;
   width: 100%;
-  padding: 14px;
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
+  min-height: 96px;
+  padding: 12px 14px;
+  border: 1px solid var(--butter-line);
+  border-radius: var(--r-md);
+  background: var(--butter-200);
   font-size: 16px;
-  font-family: inherit;
-  resize: none;
-  min-height: 60px;
-  box-sizing: border-box;
-  transition: border-color 0.2s;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
 }
 
 .question-input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(29, 32, 16, 0.12);
 }
 
 .question-input:disabled {
-  background: var(--bg-subtle);
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
-.submit-button {
-  width: 100%;
-  padding: 14px;
+.ask-hint {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--tomato-700);
+}
+
+.ask-hint.is-visible {
   margin-top: 10px;
-  background: var(--gradient-primary);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.submit-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-}
-
-.submit-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Debate Container */
-.debate-container {
-  background: var(--bg-subtle);
-  border-radius: 8px;
-  padding: 16px;
-  min-height: 300px;
-  max-height: 60vh;
-  overflow-y: auto;
-}
-
-.debate-placeholder {
-  text-align: center;
-  color: #a0aec0;
-  font-style: italic;
-  margin-top: 80px;
-  font-size: 18px;
-}
-
-/* ===========================================
-   Debate Messages
-   =========================================== */
-
-.debate-message {
-  margin-bottom: 16px;
-  animation: fadeIn 0.5s ease-in;
-}
-
-.debate-message.elder {
-  display: flex;
-  gap: 12px;
-}
-
-.elder-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--gradient-primary);
-  color: white;
+.ask-foot {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 12px;
-  flex-shrink: 0;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
 }
 
-.message-content {
-  flex: 1;
-  background: white;
-  padding: 12px 16px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.elder-name-label {
-  font-weight: 600;
-  color: var(--text-medium);
-  margin-bottom: 4px;
+.ask-count {
+  color: var(--ink-muted);
   font-size: 13px;
 }
 
-.message-text {
-  color: var(--text-dark);
-  line-height: 1.5;
-  font-size: 15px;
+/* ---- body grid ---------------------------------------------------------------------- */
+
+.council-body {
+  padding-top: clamp(40px, 5vw, 64px);
 }
 
-/* System Messages */
-.system-message {
+.council-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 28px;
+  align-items: start;
+}
+
+.council-main {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+
+.council-side {
+  display: grid;
+  gap: 20px;
+}
+
+/* ---- avatars ----------------------------------------------------------------------- */
+
+.elder-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.elder-avatar.size-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.elder-avatar.size-lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  font-size: 17px;
+}
+
+.tone-olive {
+  background: var(--olive);
+  color: var(--butter);
+}
+.tone-butter {
+  background: var(--butter);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--butter-line);
+}
+.tone-moss {
+  background: var(--olive-700);
+  color: var(--on-olive);
+}
+.tone-ink {
+  background: var(--ink);
+  color: var(--butter-50);
+}
+.tone-sage {
+  background: #c9d2a4;
+  color: var(--olive-950);
+}
+
+/* ---- debate chamber --------------------------------------------------------------- */
+
+.chamber {
+  border: 1px solid var(--butter-hairline);
+  border-radius: var(--r-lg);
+  background: var(--butter-50);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.chamber-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--butter-hairline);
+}
+
+.chamber-head h2,
+.side-card-head h2 {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.debate-container {
+  max-height: 640px;
+  min-height: 320px;
+  overflow-y: auto;
+  padding: 22px;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+}
+
+.debate-placeholder {
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  min-height: 276px;
   text-align: center;
-  padding: 12px 20px;
-  background: var(--gradient-gold);
-  color: white;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 14px;
-  margin: 16px auto;
-  max-width: 90%;
+  color: var(--ink-muted);
 }
 
-/* Typing Indicator */
+.debate-placeholder-title {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.debate-message {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+  animation: message-in 0.45s var(--ease-out);
+}
+
+.message-content {
+  min-width: 0;
+  max-width: 64ch;
+  padding: 12px 16px;
+  border: 1px solid var(--butter-hairline);
+  border-radius: 4px 16px 16px 16px;
+  background: #fffbea;
+}
+
+.elder-name-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--olive-700);
+}
+
+.message-text {
+  margin-top: 3px;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.system-message {
+  margin: 16px auto;
+  max-width: 52ch;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--butter-200);
+  color: var(--ink-muted);
+  font-size: 14px;
+  text-align: center;
+  width: fit-content;
+}
+
+.round-marker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 16px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.round-marker::before,
+.round-marker::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--butter-line);
+}
+
 .typing-indicator {
   display: flex;
   gap: 12px;
-  margin-bottom: 16px;
-  animation: fadeIn 0.3s ease-in;
+  align-items: center;
+  margin-bottom: 14px;
 }
 
 .typing-bubble {
-  background: white;
-  padding: 12px 16px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
+  padding: 14px 16px;
+  border: 1px solid var(--butter-hairline);
+  border-radius: 4px 16px 16px 16px;
+  background: #fffbea;
 }
 
-.typing-dot {
+
+/* ---- live tags ----------------------------------------------------------------------- */
+
+.live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.live-tag.is-active {
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: var(--olive);
+  color: var(--on-olive);
+}
+
+.live-dot {
+  position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent);
-  animation: typingBounce 1.4s infinite ease-in-out;
+  background: #6f9a3a;
 }
 
-.typing-dot:nth-child(1) { animation-delay: -0.32s; }
-.typing-dot:nth-child(2) { animation-delay: -0.16s; }
-.typing-dot:nth-child(3) { animation-delay: 0s; }
-
-/* Debate Results */
-.debate-results {
-  background: var(--gradient-success);
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 20px;
-  text-align: center;
-  animation: slideUp 0.5s ease-out;
+.live-tag.is-active .live-dot {
+  background: var(--butter);
 }
 
-.debate-results h3 {
-  color: #1a365d;
-  margin: 0 0 10px 0;
-  font-size: 18px;
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0;
+  animation: live-pulse 1.8s var(--ease-out) infinite;
 }
 
-.debate-results p {
-  color: #2c5282;
-  margin: 5px 0;
-  font-size: 14px;
+@keyframes live-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* ---- verdict --------------------------------------------------------------------------- */
+
+.verdict {
+  display: grid;
+  gap: 20px;
+  scroll-margin-top: 20px;
+  outline: none;
+}
+
+.verdict-winner {
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: var(--r-lg);
+  background: var(--butter);
+  box-shadow: var(--shadow-raised);
+  animation: message-in 0.6s var(--ease-out);
+}
+
+.verdict-winner h3 {
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 680;
+  letter-spacing: -0.03em;
+}
+
+.verdict-by {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.verdict-byline {
+  color: var(--ink-muted);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.verdict-name {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.verdict-answer {
+  margin: 22px 0 0;
+  padding: 0;
+}
+
+.verdict-answer p {
+  font-size: clamp(18px, 1.8vw, 21px);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  max-width: 62ch;
 }
 
 .voting-details {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(29, 32, 16, 0.18);
+  color: var(--ink-muted);
+  font-size: 15px;
 }
 
-.final-answer {
-  margin-top: 15px;
-  padding: 15px;
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 8px;
-  text-align: left;
+.voting-details strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.final-answer h4 {
-  color: #1a365d;
-  margin: 0 0 8px 0;
-  font-size: 16px;
-}
-
-.final-answer p {
-  line-height: 1.5;
+.points-line {
+  margin-top: 16px;
 }
 
 .points-awarded {
-  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 8px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--tomato);
+  color: var(--on-tomato);
+  font-size: 14px;
   font-weight: 600;
-  color: #22543d;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease-out);
 }
 
-/* ===========================================
-   Active Debate Indicator
-   =========================================== */
-
-.debate-active {
-  position: relative;
+.points-awarded:hover {
+  background: var(--tomato-700);
 }
 
-.debate-active::before {
-  content: '';
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  width: 10px;
-  height: 10px;
-  background: #48bb78;
-  border-radius: 50%;
-  animation: pulse 1s infinite;
+.points-chip,
+.points-arrow {
+  flex: none;
 }
 
-/* ===========================================
-   Animations
-   =========================================== */
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+.points-arrow {
+  transition: transform 0.18s var(--ease-out);
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+.points-awarded:hover .points-arrow {
+  transform: translateX(2px);
 }
 
-@keyframes typingBounce {
-  0%, 80%, 100% { transform: scale(1); opacity: 0.5; }
-  40% { transform: scale(1.3); opacity: 1; }
+.no-point {
+  margin-top: 16px;
+  color: var(--ink-muted);
+  font-size: 14px;
 }
 
-@keyframes pulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.2); opacity: 0.7; }
+.verdict-votes,
+.answers {
+  padding: clamp(20px, 2.6vw, 28px);
+  border: 1px solid var(--butter-hairline);
+  border-radius: var(--r-lg);
+  background: var(--butter-50);
 }
 
-/* ===========================================
-   Scrollbar Styling
-   =========================================== */
-
-.elders-table-container::-webkit-scrollbar,
-.debate-container::-webkit-scrollbar,
-.leaderboard-container::-webkit-scrollbar {
-  width: 6px;
+.verdict-votes {
+  display: grid;
+  gap: 24px;
 }
 
-.elders-table-container::-webkit-scrollbar-track,
-.debate-container::-webkit-scrollbar-track,
-.leaderboard-container::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 4px;
+.tally h4,
+.answers h4 {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
-.elders-table-container::-webkit-scrollbar-thumb,
-.debate-container::-webkit-scrollbar-thumb,
-.leaderboard-container::-webkit-scrollbar-thumb {
-  background: #cbd5e0;
-  border-radius: 4px;
+.tally-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.elders-table-container::-webkit-scrollbar-thumb:hover,
-.debate-container::-webkit-scrollbar-thumb:hover,
-.leaderboard-container::-webkit-scrollbar-thumb:hover {
-  background: #a0aec0;
+.tally-list li {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) 32px;
+  gap: 14px;
+  align-items: center;
+  font-size: 14.5px;
 }
 
-/* ===========================================
-   Larger Screens - Widen Container
-   =========================================== */
+.tally-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-@media (min-width: 1024px) {
-  .council-container {
-    max-width: 900px;
+.tally-track {
+  height: 12px;
+  border-radius: var(--r-pill);
+  background: var(--butter-200);
+  overflow: hidden;
+}
+
+.tally-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--olive-700);
+  transform-origin: left center;
+  transform: scaleX(var(--share));
+  animation: bar-grow 0.9s var(--ease-out) both;
+}
+
+.tally-list li.is-winner .tally-name {
+  font-weight: 650;
+}
+
+.tally-list li.is-winner .tally-bar {
+  background: var(--tomato);
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
   }
-  
+}
+
+.tally-count {
+  text-align: right;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tally-note {
+  margin-top: 10px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.runoff {
+  padding-top: 22px;
+  border-top: 1px solid var(--butter-hairline);
+}
+
+.answer-list {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answer {
+  padding: 18px;
+  border: 1px solid var(--butter-hairline);
+  border-radius: 14px;
+  background: #fffbea;
+}
+
+.answer.is-winner {
+  border-color: var(--tomato);
+  box-shadow: 0 0 0 1px var(--tomato) inset;
+}
+
+.answer-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.answer-head strong {
+  font-weight: 650;
+}
+
+.answer-votes {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.winner-tag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--tomato);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.answer-text {
+  margin-top: 12px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  max-width: 68ch;
+}
+
+.ballot-list {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px dashed var(--butter-line);
+  list-style: none;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.ballot-list strong {
+  color: var(--ink);
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.runoff .ballot-list strong {
+  margin-right: 0;
+}
+
+.ballot-list q {
+  font-style: normal;
+}
+
+.ballot-list q::before {
+  content: '“';
+}
+.ballot-list q::after {
+  content: '”';
+}
+
+/* ---- side cards -------------------------------------------------------------------------- */
+
+.side-card {
+  padding: 18px 20px;
+  border: 1px solid var(--butter-hairline);
+  border-radius: var(--r-lg);
+  background: var(--butter-50);
+}
+
+.side-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.side-empty {
+  color: var(--ink-muted);
+  font-size: 14px;
+  padding: 6px 0;
+}
+
+.sitting-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sitting-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  transition: background-color 0.25s var(--ease-out);
+}
+
+.sitting-list li.is-speaking {
+  background: var(--butter-200);
+}
+
+.sitting-state {
+  margin-left: auto;
+  color: var(--olive-700);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.sitting-list .winner-tag {
+  margin-left: auto;
+}
+
+/* leaderboard */
+.leaderboard-table,
+.elders-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.leaderboard-table th,
+.elders-table th {
+  padding: 6px 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--butter-line);
+}
+
+.leaderboard-table td,
+.elders-table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--butter-hairline);
+  vertical-align: middle;
+}
+
+.leaderboard-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.rank-cell {
+  width: 44px;
+  color: var(--ink-muted);
+}
+
+.medal {
+  display: block;
+}
+
+.leader-name {
+  font-weight: 550;
+}
+
+.points-col,
+.points {
+  text-align: right;
+}
+
+.points {
+  font-weight: 650;
+}
+
+.leaderboard-table tr.rank-1 td {
+  background: rgba(255, 222, 107, 0.45);
+}
+
+/* The point lands: the winning elder's row takes a chip and its own wash,
+   distinct from the rank-1 tint. */
+.leaderboard-table tr.is-landed td {
+  background: rgba(201, 59, 34, 0.09);
+  animation: row-land 1.2s var(--ease-out) both;
+}
+
+.leaderboard-table tr.is-landed .leader-name {
+  font-weight: 650;
+}
+
+.leaderboard-table tr.is-landed:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.landed-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 10px;
+  color: var(--tomato-700);
+  font-size: 13px;
+  font-weight: 700;
+  vertical-align: -5px;
+  white-space: nowrap;
+  animation: chip-land 0.6s var(--ease-out) 0.2s both;
+}
+
+@keyframes chip-land {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes row-land {
+  from {
+    background-color: rgba(201, 59, 34, 0.22);
+  }
+  to {
+    background-color: rgba(201, 59, 34, 0.09);
+  }
+}
+
+.text-button {
+  margin-top: 10px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--olive-700);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.text-button:hover {
+  color: var(--ink);
+}
+
+/* roster */
+.roster summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.roster summary::-webkit-details-marker {
+  display: none;
+}
+
+.roster-chevron {
+  transition: transform 0.25s var(--ease-out);
+}
+
+.roster[open] .roster-chevron {
+  transform: rotate(180deg);
+}
+
+.roster .elders-table {
+  margin-top: 12px;
+}
+
+.elders-table td {
+  vertical-align: top;
+}
+
+.elder-name {
+  width: 38%;
+  font-weight: 600;
+}
+
+.elder-description {
+  color: var(--ink-muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.elders-table tr.selected td {
+  background: var(--butter-200);
+}
+
+.elders-table tr.selected .elder-name {
+  color: var(--olive-700);
+}
+
+/* ---- responsive ---------------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .council-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .council-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .council-side .roster {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .council-head-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 680px) {
+  .council-side {
+    grid-template-columns: 1fr;
+  }
+
   .debate-container {
-    min-height: 400px;
+    max-height: 70vh;
+    padding: 16px;
+  }
+
+  .tally-list li {
+    grid-template-columns: minmax(0, 136px) minmax(48px, 1fr) 26px;
+    gap: 10px;
+  }
+
+  /* Answer cards on phones: the vote count sits under the name, the Winner tag to the right,
+     so the name keeps the width it needs. */
+  .answer-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'avatar name tag'
+      'avatar votes tag';
+    column-gap: 12px;
+    row-gap: 1px;
+  }
+
+  .answer-head .elder-avatar {
+    grid-area: avatar;
+  }
+
+  .answer-head strong {
+    grid-area: name;
+    align-self: end;
+  }
+
+  .answer-head .winner-tag {
+    grid-area: tag;
+    align-self: center;
+  }
+
+  .answer-head .answer-votes {
+    grid-area: votes;
+    align-self: start;
+    margin-left: 0;
+  }
+
+  /* Full elder names on phones: wrap to two lines instead of truncating. */
+  .tally-name {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+
+  .ask-foot .btn {
+    flex: 1;
+  }
+
+  /* Full-width on phones like the other primary controls; long names wrap inside. */
+  .points-awarded {
+    display: flex;
+    width: 100%;
+    border-radius: 10px;
+    padding: 10px 14px 10px 10px;
+  }
+
+  .points-awarded-label {
+    flex: 1;
+  }
+
+  .ask-count {
+    display: none;
   }
 }
