@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T14:00:00Z",
+  "generatedAt": "2026-11-28T18:00:00Z",
   "title": "Design System: Vincenzo Scotto Di Uccio",
   "extensions": {
     "colorMeta": {
@@ -338,7 +338,7 @@
         "name": "raised",
         "cssVar": "--shadow-raised",
         "value": "0 2px 4px rgba(29, 32, 16, 0.08), 0 22px 44px -14px rgba(29, 32, 16, 0.34)",
-        "purpose": "The one card per screen to act in: CenzGPT, ask card, verdict winner; chip toast."
+        "purpose": "The one card per screen to act in: CenzGPT, ask card, the Elder Slots cabinet, verdict winner; chip toast."
       },
       {
         "name": "button-primary",
@@ -359,6 +359,11 @@
         "name": "chip-drop",
         "value": "drop-shadow(0 6px 6px rgba(29, 32, 16, 0.28))",
         "purpose": "Filter on falling poker chips (easter egg)."
+      },
+      {
+        "name": "bezel",
+        "value": "inset 0 2px 6px rgba(29, 32, 16, 0.6), 0 1px 0 rgba(255, 255, 255, 0.35)",
+        "purpose": "The slot machine's olive-950 window only: a recessed well with a 1px light lip."
       }
     ],
     "focus": {
@@ -373,13 +378,13 @@
         "name": "ease-out",
         "cssVar": "--ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Every functional transition and entrance."
+        "purpose": "Every functional transition and entrance; also the slot reels decelerating and the lever travelling down."
       },
       {
         "name": "ease-spring",
         "cssVar": "--ease-spring",
         "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
-        "purpose": "Easter eggs only: portrait tilt, quip pop, chip toast."
+        "purpose": "Easter eggs only: portrait tilt, quip pop, chip toast, the slot lever springing back."
       },
       {
         "name": "duration-control",
@@ -419,14 +424,24 @@
       {
         "name": "reduced-motion",
         "value": "@media (prefers-reduced-motion: reduce) { animation-duration: 0.001ms; animation-iteration-count: 1; transition-duration: 0.001ms; scroll-behavior: auto }",
-        "purpose": "Global collapse; chip rain renders the toast without chips."
+        "purpose": "Global collapse; chip rain renders the toast without chips (nothing at all when called with no toast); the slot reels land at once."
+      },
+      {
+        "name": "slot-reel-spin",
+        "value": "@keyframes reel-spin { from { transform: translateY(var(--travel)); } to { transform: translateY(0); } } @keyframes reel-blur { 0% { filter: blur(0); } 10% { filter: blur(1.6px); } 55% { filter: blur(0.8px); } 80%, 100% { filter: blur(0); } }",
+        "purpose": "Elder Slots reels: animation-timing-function var(--ease-out), linear; durations 1.1s, 1.5s, 1.9s left to right, so the blur clears before each reel lands."
+      },
+      {
+        "name": "slot-lever-pull",
+        "value": "0.8s; rod scaleY(1 -> 0.31 at 30% -> 1) from a pivot at its base, knob translateY(0 -> 70px at 30% -> 0); 0-30% on cubic-bezier(0.16, 1, 0.3, 1), 30-100% on cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "The drawn slot lever: the rod foreshortens while the knob travels down and stays round, then springs back (the Spring Is Play rule)."
       }
     ],
     "breakpoints": [
       {
         "name": "sm",
         "value": "560px",
-        "purpose": "Single-column project cards, stacked CenzGPT field, 88px portrait."
+        "purpose": "Single-column project cards, stacked CenzGPT field, 88px portrait. 404: actions full width, destination list one column, slot reels 128px with 52px badges."
       },
       {
         "name": "council-sm",
@@ -441,7 +456,7 @@
       {
         "name": "lg",
         "value": "900px",
-        "purpose": "Hero and council head become one column in story order."
+        "purpose": "Hero, council head and the 404 band become one column in story order; the 404 destination list goes two-up."
       },
       {
         "name": "xl",
@@ -455,7 +470,8 @@
       "section": "clamp(56px, 8vw, 96px) vertical",
       "pageHead": "clamp(40px, 6vw, 72px) top, clamp(48px, 7vw, 88px) bottom",
       "headerHeight": "84px (68px under 760px)",
-      "councilRail": "360px"
+      "councilRail": "360px",
+      "notFound": "Olive band: grid minmax(0,1fr) minmax(0,1fr), gap clamp(40px, 6vw, 88px), align-items center; padding clamp(40px, 6vw, 72px) top, clamp(64px, 8vw, 104px) bottom; H1 max 12ch, lede max 42ch, actions 32px below. Butter 'Where to next' section: destination list repeat(4, minmax(0,1fr)), butter-line top rule, butter-hairline column dividers; 2 columns under 900px, 1 at 560px and below."
     },
     "illustration": {
       "icons": "One SVG set on a 24px grid, 1.75 stroke, round caps and joins (src/components/Icon.js).",
@@ -527,7 +543,33 @@
             "#fbf3d4"
           ]
         ]
-      }
+      },
+      "avatarSizes": {
+        "sm": {
+          "size": "28px",
+          "radius": "9px",
+          "fontSize": "11px"
+        },
+        "md": {
+          "size": "38px",
+          "radius": "12px",
+          "fontSize": "13px"
+        },
+        "lg": {
+          "size": "52px",
+          "radius": "16px",
+          "fontSize": "17px"
+        },
+        "xl": {
+          "size": "64px",
+          "radius": "18px",
+          "fontSize": "21px",
+          "letterSpacing": "0",
+          "use": "Slot reels; 52px/16px/17px at 560px and below."
+        }
+      },
+      "avatarSource": "src/styles/ElderAvatar.css (shared by the Council and the 404 slot machine), weight 700.",
+      "slotLever": "Drawn SVG, viewBox 0 0 44 150: olive-950 housing (20x40, rx 6), olive-700 rod (6x96, rx 3), tomato knob r14 (tomato-700 on hover) with a rgba(255,255,255,0.45) shine r4. Decorative (aria-hidden, tabindex -1); 30x102 at 560px and below."
     },
     "easterEggs": [
       {
@@ -538,20 +580,22 @@
       {
         "name": "Konami chip rain",
         "trigger": "Up Up Down Down Left Right Left Right B A on any page.",
-        "behaviour": "34 drawn poker chips fall for up to 3.6s behind pointer-events: none; ink toast 'Jackpot. The Gambler approves.' springs in. Reduced motion: toast only."
+        "behaviour": "34 drawn poker chips fall for up to 3.6s behind pointer-events: none; ink toast 'Jackpot. The Gambler approves.' springs in. Reduced motion: toast only. Callable from any feature: rainChips(toast) with { lead, text }, or rainChips(null) for chips with no toast; with reduced motion and no toast nothing appears."
       },
       {
-        "name": "Console greeting",
-        "trigger": "Open DevTools.",
-        "behaviour": "Butter-on-olive styled line pointing to the source and hinting at the Konami code."
+        "name": "Elder Slots",
+        "trigger": "Any unknown URL (the 404 page): press 'Pull the lever' or the drawn lever.",
+        "behaviour": "Three cream reels of elder badges stop left to right at 1.1s, 1.5s, 1.9s (ease-out travel, linear blur clearing before landing); the lever pulls down on ease-out and springs back. Miss: the middle elder's quip in character. Pair: 'So close'. Jackpot (about 1 in 8): tomato payline markers, 3px inset tomato ring on each reel, tomato-700 result line at 650, rainChips(null). Reduced motion: reels land at once, no chips."
       }
     ],
     "states": {
-      "buttonBusy": "A primary button is disabled only while working: tomato-700 fill, no glow, cursor: progress; never faded.",
+      "buttonBusy": "A primary button is busy only while working, via :disabled or [aria-disabled='true'] (the latter where it must keep keyboard focus, e.g. the slot Pull button, whose handler ignores presses): tomato-700 fill, no glow, cursor: progress, no hover change; never faded.",
       "emptySubmit": "Empty submit stays enabled; pressing it focuses the field and shows a 14px/550 tomato-700 hint (.cenz-hint, .ask-hint) in a polite live region.",
       "statusPill": "The live tag never wraps; the chamber head wraps so the pill drops under the title at narrow widths.",
       "footerOnContact": "The footer omits its link row on /contact, where the links are listed in full.",
-      "answerHeader": "Above 680px: flex row, the vote count pushed right with margin-left: auto. At 680px and below: grid with grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'avatar name tag' 'avatar votes tag'; column-gap: 12px; row-gap: 1px. The name sits at align-self: end; the vote count (muted ink, 13px, mono) at align-self: start with margin-left: 0; the Winner tag at align-self: center. At all widths the vote count is white-space: nowrap and the Winner tag is flex: none."
+      "answerHeader": "Above 680px: flex row, the vote count pushed right with margin-left: auto. At 680px and below: grid with grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'avatar name tag' 'avatar votes tag'; column-gap: 12px; row-gap: 1px. The name sits at align-self: end; the vote count (muted ink, 13px, mono) at align-self: start with margin-left: 0; the Winner tag at align-self: center. At all widths the vote count is white-space: nowrap and the Winner tag is flex: none.",
+      "hoverCapable": "Button hover fills sit inside @media (hover: hover) so a tapped button on touch never keeps a hover fill that reads as busy.",
+      "navCurrent": "Nav links match exactly (react-router end), so an unknown URL marks no link current."
     }
   },
   "components": [
@@ -559,9 +603,9 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Tomato action; when busy it is disabled, solid tomato-700, no glow, progress cursor.",
-      "html": "<button class=\"ds-btn ds-btn-primary\">Meet the Council of Elders <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button> <button class=\"ds-btn ds-btn-primary\" disabled>Thinking…</button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid transparent; font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1; letter-spacing: -0.005em; cursor: pointer; transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary { background: var(--tomato, #c93b22); color: var(--on-tomato, #ffffff); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 14px -6px rgba(169, 47, 25, 0.6); } .ds-btn-primary:hover { background: var(--tomato-700, #a92f19); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; } .ds-btn:disabled { cursor: progress; } .ds-btn-primary:disabled { background: var(--tomato-700, #a92f19); box-shadow: none; } .ds-btn:active:disabled { transform: none; }"
+      "description": "Tomato action; busy via :disabled or aria-disabled='true': solid tomato-700, no glow, progress cursor. Hover fill only on hover-capable devices.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Meet the Council of Elders <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button> <button class=\"ds-btn ds-btn-primary\" disabled>Thinking…</button> <button class=\"ds-btn ds-btn-primary\" aria-disabled=\"true\">Spinning…</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid transparent; font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1; letter-spacing: -0.005em; cursor: pointer; transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary { background: var(--tomato, #c93b22); color: var(--on-tomato, #ffffff); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 14px -6px rgba(169, 47, 25, 0.6); } @media (hover: hover) { .ds-btn-primary:hover:not(:disabled):not([aria-disabled='true']) { background: var(--tomato-700, #a92f19); } } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; } .ds-btn:disabled { cursor: progress; } .ds-btn-primary:disabled, .ds-btn-primary[aria-disabled='true'] { background: var(--tomato-700, #a92f19); box-shadow: none; cursor: progress; } .ds-btn:active:disabled, .ds-btn[aria-disabled='true']:active { transform: none; }"
     },
     {
       "name": "Outline Button",
@@ -569,7 +613,7 @@
       "refersTo": "button-outline",
       "description": "Secondary action on butter; ink border firms on hover.",
       "html": "<button class=\"ds-btn-outline\">Read on Medium <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></button>",
-      "css": ".ds-btn-outline { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid rgba(29, 32, 16, 0.28); background: transparent; color: var(--ink, #1d2010); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-outline:hover { border-color: var(--ink, #1d2010); background: rgba(29, 32, 16, 0.04); } .ds-btn-outline:active { transform: translateY(1px); } .ds-btn-outline:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; }"
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid rgba(29, 32, 16, 0.28); background: transparent; color: var(--ink, #1d2010); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); } @media (hover: hover) { .ds-btn-outline:hover { border-color: var(--ink, #1d2010); background: rgba(29, 32, 16, 0.04); } } .ds-btn-outline:active { transform: translateY(1px); } .ds-btn-outline:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; }"
     },
     {
       "name": "Outline Button on Olive",
@@ -577,7 +621,7 @@
       "refersTo": "button-outline-on-olive",
       "description": "Secondary action inside the olive band.",
       "html": "<div class=\"ds-olive\"><button class=\"ds-btn-olive\">Read on Medium</button></div>",
-      "css": ".ds-olive { background: var(--olive, #3e4a1e); padding: 24px; border-radius: 12px; } .ds-btn-olive { min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid rgba(251, 243, 212, 0.45); background: transparent; color: var(--on-olive, #fbf3d4); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-olive:hover { border-color: var(--on-olive, #fbf3d4); background: rgba(251, 243, 212, 0.08); } .ds-btn-olive:focus-visible { outline: 2px solid var(--butter, #ffde6b); outline-offset: 3px; }"
+      "css": ".ds-olive { background: var(--olive, #3e4a1e); padding: 24px; border-radius: 12px; } .ds-btn-olive { min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid rgba(251, 243, 212, 0.45); background: transparent; color: var(--on-olive, #fbf3d4); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } @media (hover: hover) { .ds-btn-olive:hover { border-color: var(--on-olive, #fbf3d4); background: rgba(251, 243, 212, 0.08); } } .ds-btn-olive:focus-visible { outline: 2px solid var(--butter, #ffde6b); outline-offset: 3px; }"
     },
     {
       "name": "CenzGPT Ask Card",
@@ -650,11 +694,27 @@
       "description": "Easter egg: the portrait is a button that tilts on the spring and squishes on press while a butter quip appears.",
       "html": "<div class=\"ds-boop-wrap\"><button class=\"ds-portrait\" aria-label=\"Poke the portrait\"><span>VS</span></button><p class=\"ds-quip\" role=\"status\"><strong>The Gambler:</strong> Ten bucks says you press it again.</p></div>",
       "css": ".ds-boop-wrap { display: flex; align-items: center; gap: 16px; padding: 24px; background: var(--olive, #3e4a1e); border-radius: 12px; font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); } .ds-portrait { width: 112px; height: 112px; flex: none; border: 0; border-radius: 26px; background: var(--olive-700, #55642b); color: var(--on-olive, #fbf3d4); font-size: 28px; font-weight: 680; box-shadow: 0 0 0 1px rgba(251, 243, 212, 0.18), 0 14px 28px -12px rgba(0, 0, 0, 0.55); cursor: pointer; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); } .ds-portrait:hover { transform: rotate(-3deg) scale(1.03); } .ds-portrait:active { transform: scale(0.88, 1.08); } .ds-portrait:focus-visible { outline: 2px solid var(--butter, #ffde6b); outline-offset: 3px; } .ds-quip { position: relative; max-width: 260px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--butter, #ffde6b); color: var(--ink, #1d2010); font-size: 14px; line-height: 1.4; box-shadow: 0 1px 2px rgba(29, 32, 16, 0.06), 0 10px 26px -8px rgba(29, 32, 16, 0.18); } .ds-quip::before { content: ''; position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; background: var(--butter, #ffde6b); transform: translateY(-50%) rotate(45deg); border-radius: 2px; } @media (prefers-reduced-motion: reduce) { .ds-portrait { transition: none; } }"
+    },
+    {
+      "name": "Elder Slots",
+      "kind": "custom",
+      "refersTo": "slots-cabinet",
+      "description": "Easter egg on the 404 page: a Raised butter cabinet, olive-950 bezel with clip-path payline markers, three drum-shaded cream reels of xl elder badges, a drawn lever and a full-width Pull button. Shown in its jackpot state.",
+      "html": "<section class=\"ds-slots\"><div class=\"ds-slots-head\"><h3>Elder Slots</h3><p>Pulls <span class=\"ds-num\">3</span></p></div><div class=\"ds-slots-body\"><div class=\"ds-bezel\"><div class=\"ds-window\"><div class=\"ds-reel\"><div class=\"ds-cell\"><span class=\"ds-av ds-tone-olive\">TG</span><span class=\"ds-rname\">Gambler</span></div></div><div class=\"ds-reel\"><div class=\"ds-cell\"><span class=\"ds-av ds-tone-olive\">TG</span><span class=\"ds-rname\">Gambler</span></div></div><div class=\"ds-reel\"><div class=\"ds-cell\"><span class=\"ds-av ds-tone-olive\">TG</span><span class=\"ds-rname\">Gambler</span></div></div></div></div><svg class=\"ds-lever\" viewBox=\"0 0 44 150\" width=\"44\" height=\"150\" aria-hidden=\"true\"><rect x=\"12\" y=\"104\" width=\"20\" height=\"40\" rx=\"6\" fill=\"#262e12\"/><rect x=\"19\" y=\"26\" width=\"6\" height=\"96\" rx=\"3\" fill=\"#55642b\"/><circle cx=\"22\" cy=\"22\" r=\"14\" fill=\"#c93b22\"/><circle cx=\"17\" cy=\"17\" r=\"4\" fill=\"rgba(255,255,255,0.45)\"/></svg></div><p class=\"ds-status\" aria-live=\"polite\">Jackpot. Three Gamblers. The page still doesn’t exist, though.</p><button type=\"button\" class=\"ds-pull\">Pull the lever</button></section>",
+      "css": ".ds-slots { max-width: 480px; padding: 28px; border-radius: 18px; background: var(--butter, #ffde6b); color: var(--ink, #1d2010); box-shadow: 0 2px 4px rgba(29, 32, 16, 0.08), 0 22px 44px -14px rgba(29, 32, 16, 0.34); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); } .ds-slots-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; } .ds-slots-head h3 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -0.025em; } .ds-slots-head p { margin: 0; color: var(--ink-muted, #4f4720); font-size: 14px; } .ds-num { color: var(--ink, #1d2010); font-weight: 600; font-family: var(--font-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; } .ds-slots-body { display: flex; align-items: center; gap: 14px; margin-top: 18px; } .ds-bezel { position: relative; flex: 1; min-width: 0; padding: 10px; border-radius: 16px; background: var(--olive-950, #262e12); box-shadow: inset 0 2px 6px rgba(29, 32, 16, 0.6), 0 1px 0 rgba(255, 255, 255, 0.35); } .ds-bezel::before, .ds-bezel::after { content: ''; position: absolute; top: 50%; width: 7px; height: 12px; margin-top: -6px; background: var(--tomato, #c93b22); } .ds-bezel::before { left: 1px; clip-path: polygon(0 0, 100% 50%, 0 100%); } .ds-bezel::after { right: 1px; clip-path: polygon(100% 0, 0 50%, 100% 100%); } .ds-window { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .ds-reel { position: relative; height: 132px; overflow: hidden; border-radius: 10px; background: #fffbea; box-shadow: inset 0 0 0 3px var(--tomato, #c93b22); } .ds-reel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(79, 71, 32, 0.16) 0%, rgba(79, 71, 32, 0) 13%, rgba(79, 71, 32, 0) 87%, rgba(79, 71, 32, 0.16) 100%); } .ds-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 132px; padding: 34px 6px 0; } .ds-av { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 18px; font-size: 21px; font-weight: 700; } .ds-tone-olive { background: var(--olive, #3e4a1e); color: var(--butter, #ffde6b); } .ds-rname { font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; } .ds-lever { flex: none; display: block; } .ds-status { min-height: 3em; margin: 16px 0 0; color: var(--tomato-700, #a92f19); font-size: 15px; font-weight: 650; line-height: 1.5; } .ds-pull { width: 100%; min-height: 46px; margin-top: 12px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--tomato, #c93b22); color: var(--on-tomato, #ffffff); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 14px -6px rgba(169, 47, 25, 0.6); transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } @media (hover: hover) { .ds-pull:hover { background: var(--tomato-700, #a92f19); } } .ds-pull:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; }"
+    },
+    {
+      "name": "Destination List",
+      "kind": "custom",
+      "refersTo": "destination-link",
+      "description": "The 404 page's 'Where to next' ledger: ruled columns of page names with a nudging arrow over a muted line; butter wash on hover.",
+      "html": "<ul class=\"ds-dest\"><li><a href=\"#\"><span class=\"ds-dest-name\">CV <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span><span class=\"ds-dest-line\">Experience and education, with the résumé to download.</span></a></li><li><a href=\"#\"><span class=\"ds-dest-name\">Projects <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span><span class=\"ds-dest-line\">What I have built, from StackTrack to Oden.</span></a></li></ul>",
+      "css": ".ds-dest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--butter-line, #e2c24f); background: var(--butter-100, #fbecb3); font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif); } .ds-dest li + li { border-left: 1px solid var(--butter-hairline, #ecd68a); } .ds-dest a { display: grid; align-content: start; gap: 8px; height: 100%; padding: 22px 24px 24px; color: var(--ink, #1d2010); text-decoration: none; transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-dest a:hover { background: rgba(255, 222, 107, 0.35); } .ds-dest a:focus-visible { outline: 2px solid var(--ink, #1d2010); outline-offset: 3px; } .ds-dest-name { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 650; letter-spacing: -0.02em; } .ds-dest-name svg { transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-dest a:hover .ds-dest-name svg { transform: translateX(3px); } .ds-dest-line { color: var(--ink-muted, #4f4720); font-size: 15px; line-height: 1.5; } @media (max-width: 560px) { .ds-dest { grid-template-columns: minmax(0, 1fr); } .ds-dest li + li { border-left: 0; border-top: 1px solid var(--butter-hairline, #ecd68a); } .ds-dest a { padding: 18px 0; } }"
     }
   ],
   "narrative": {
     "northStar": "Olive and Butter, Played Straight",
-    "overview": "The familiar portfolio layout (header, hero, project grid, footer) executed at product-company polish, with colour owning whole regions instead of decorating an off-white page. A deep olive field opens every page and closes it in the footer; between them, butter grounds hold the working surfaces where visitors actually do things (CenzGPT, the Council chamber, project cards, CV rows). Tomato is the one hot colour and it means exactly two things: this is the action, or this one won.\n\nDensity is calm and generous: one container (1240px plus fluid gutters), large display type tightly tracked, soft tinted shadows that lift only the cards you are meant to use. Everything is drawn: one stroked SVG icon set, drawn medals, drawn poker chips. Personality lives in the experiments and the easter eggs (a portrait that squishes when poked and an elder who heckles you, Konami-code chip rain, a console greeting), never in the facts or in the way of content.\n\nMotion has one grammar, an exponential ease-out from a visible default, with a spring reserved for the easter eggs. Reduced motion collapses every animation and transition to an instant.",
+    "overview": "The familiar portfolio layout (header, hero, project grid, footer) executed at product-company polish, with colour owning whole regions instead of decorating an off-white page. A deep olive field opens every page and closes it in the footer; between them, butter grounds hold the working surfaces where visitors actually do things (CenzGPT, the Council chamber, project cards, CV rows). Tomato is the one hot colour and it means exactly two things: this is the action, or this one won.\n\nDensity is calm and generous: one container (1240px plus fluid gutters), large display type tightly tracked, soft tinted shadows that lift only the cards you are meant to use. Everything is drawn: one stroked SVG icon set, drawn medals, drawn poker chips. Personality lives in the experiments and the easter eggs (a portrait that squishes when poked and an elder who heckles you, Konami-code chip rain, a slot machine of elders on the 404 page), never in the facts or in the way of content.\n\nMotion has one grammar, an exponential ease-out from a visible default, with a spring reserved for the easter eggs. Reduced motion collapses every animation and transition to an instant.",
     "keyCharacteristics": [
       "Olive band top and bottom of every page; butter between.",
       "Tomato only on primary actions and winners.",
@@ -720,7 +780,7 @@
       "Don't use the spring curve on functional UI.",
       "Don't set prose, headings or buttons in Geist Mono.",
       "Don't place uppercase label-caps text above a heading as a kicker; it is for in-log round markers and table heads only.",
-      "Don't use hard, unblurred offset shadows; depth is soft and ink-tinted.",
+      "Don't use hard, unblurred offset shadows; depth is soft and ink-tinted. (A 1px light highlight, like the primary button's inset or the slot bezel's lip, is a highlight, not a shadow.)",
       "Don't fade a primary button to low opacity to show it is busy or unavailable.",
       "Don't mark a row's or card's state with a one-sided stripe (an inset or border on one edge); use a wash, a mark and weight."
     ]

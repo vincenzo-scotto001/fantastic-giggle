@@ -171,7 +171,6 @@ function SlotMachine({ random = Math.random }) {
                 spin={spin ? { key: spin.key, strip: spin.strips[reel] } : null}
               />
             ))}
-            <span className="slots-payline" aria-hidden="true" />
           </div>
         </div>
         <Lever pulling={Boolean(spin)} onPull={pull} />
