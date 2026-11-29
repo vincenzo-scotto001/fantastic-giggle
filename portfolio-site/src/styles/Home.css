@@ -1,49 +1,446 @@
-.home {
-    text-align: center;
-    margin-top: 3rem;
-    padding: 2rem;
-  }
-  
-  .home h1 {
-    font-size: 2.5rem;
-    color: #ECDFCC;
-  }
-  
-  .home p {
-    font-size: 1.2rem;
-    font-family: "Times New Roman", Times, serif;
-    color: #ECDFCC;
-    max-width: 600px;
-    margin: 1.5rem auto;
-    line-height: 1.6;
-  }
+/* ---- hero: olive band ---------------------------------------------------------- */
 
-/* Style for the form container */
-.home form {
+.hero {
+  padding: clamp(24px, 4vw, 48px) 0 clamp(64px, 8vw, 104px);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 88px);
+  align-items: start;
+}
+
+.hero-title {
+  margin-top: 28px;
+  max-width: 13ch;
+}
+
+.hero-intro .lede {
+  max-width: 40ch;
+}
+
+/* line the card up with the headline, not the portrait */
+.hero-grid > .cenz {
+  margin-top: 140px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+/* ---- portrait (easter egg) -------------------------------------------------------- */
+
+.portrait-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 112px;
+}
+
+.portrait {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--olive-700);
+  box-shadow: 0 0 0 1px rgba(251, 243, 212, 0.18), 0 14px 28px -12px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.45s var(--ease-spring);
+  --focus-ring: var(--butter);
+}
+
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portrait:hover {
+  transform: rotate(-3deg) scale(1.03);
+}
+
+.portrait.is-booped {
+  animation: boop 0.5s var(--ease-out);
+}
+
+@keyframes boop {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(0.88, 1.08);
+  }
+  50% {
+    transform: scale(1.07, 0.94) rotate(2deg);
+  }
+  75% {
+    transform: scale(0.97, 1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.quip {
+  position: relative;
+  max-width: 260px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--butter);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  transform: translateX(-6px) scale(0.96);
+  transform-origin: left center;
+  transition: opacity 0.25s var(--ease-out), transform 0.35s var(--ease-spring);
+  pointer-events: none;
+}
+
+.quip::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--butter);
+  transform: translateY(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+
+.quip.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.quip:empty {
+  padding: 0;
+}
+
+/* ---- CenzGPT card -------------------------------------------------------------- */
+
+.cenz {
+  position: relative;
+  padding: clamp(22px, 2.4vw, 30px);
+  border-radius: var(--r-lg);
+  background: var(--butter);
+  color: var(--ink);
+  box-shadow: var(--shadow-raised);
+  --focus-ring: var(--ink);
+}
+
+.cenz-title {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.cenz-intro {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.cenz-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
   margin-top: 20px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--butter-line);
+  border-radius: var(--r-md);
+  background: var(--butter-200);
+  transition: border-color 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+}
+
+.cenz-form:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(29, 32, 16, 0.12);
+}
+
+.cenz-form textarea {
+  flex: 1;
+  min-height: 38px;
+  max-height: 180px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: none;
+  outline: none;
+  overflow-y: auto;
+}
+
+.cenz-hint {
+  min-height: 0;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--tomato-700);
+}
+
+.cenz-hint.is-visible {
+  margin-top: 10px;
+}
+
+.cenz-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cenz-suggestions button {
+  padding: 7px 13px;
+  border: 1px solid var(--butter-line);
+  border-radius: var(--r-pill);
+  background: var(--butter-300);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out), border-color 0.18s;
+}
+
+.cenz-suggestions button:hover:not(:disabled) {
+  background: var(--butter-50);
+  border-color: var(--ink-muted);
+  color: var(--ink);
+}
+
+.cenz-suggestions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* the answer grows into the card */
+.cenz-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s var(--ease-out);
+}
+
+.cenz-answer.has-content {
+  grid-template-rows: 1fr;
+}
+
+.cenz-answer-inner {
+  min-height: 0;
+  overflow: hidden;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--butter-line);
+}
+
+.cenz-asked {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.cenz-reply {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  animation: reply-in 0.5s var(--ease-out);
+}
+
+.cenz-reply.is-error {
+  display: flex;
+  gap: 8px;
+  color: var(--tomato-700);
+}
+
+.cenz-reply.is-error svg {
+  margin-top: 4px;
+}
+
+@keyframes reply-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+}
+
+.cenz-thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+
+/* ---- projects preview: butter ground ---------------------------------------------- */
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.project-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-height: 210px;
+  padding: 22px;
+  border: 1px solid var(--butter-hairline);
+  border-radius: 16px;
+  background: var(--butter-50);
+  text-decoration: none;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), border-color 0.25s;
+}
+
+.project-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--butter-line);
+  box-shadow: var(--shadow-card);
+}
+
+.project-card h3 {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.project-card p {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.project-card-meta {
+  margin-top: 14px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.project-card-link {
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-/* Style for the textarea */
-.home textarea {
-  width: 100%;
-  max-width: 500px;
-  height: 25px; /* Start with a smaller height */
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid #ccc;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  font-size: 16px;
-  resize: none; /* Disable manual resizing */
-  overflow-y: hidden; /* Hide scrollbar until it’s necessary */
-  outline: none;
-  transition: border-color 0.3s, box-shadow 0.3s;
+/* ---- responsive ---------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .project-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-/* Hover and focus effect */
-.home textarea:focus {
-  border-color: #007bff;
-  box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .hero-title {
+    max-width: 16ch;
+  }
+
+  .hero-grid > .cenz {
+    margin-top: 0;
+  }
+
+  /* On narrow screens CenzGPT follows the intro directly (the story: meet
+     Vincenzo, ask CenzGPT), and the Council / Medium buttons follow it. */
+  .hero-grid {
+    gap: 0;
+  }
+
+  .hero-intro {
+    display: contents;
+  }
+
+  .hero-intro .portrait-wrap {
+    order: 1;
+  }
+  .hero-title {
+    order: 2;
+  }
+  .hero-intro .lede {
+    order: 3;
+  }
+  .hero-grid > .cenz {
+    order: 4;
+    margin-top: 28px;
+  }
+  .hero-actions {
+    order: 5;
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-title {
+    margin-top: 22px;
+  }
+
+  .portrait,
+  .portrait-wrap {
+    min-height: 88px;
+  }
+
+  .portrait {
+    width: 88px;
+    height: 88px;
+    border-radius: 22px;
+  }
+
+  .hero-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .cenz-form {
+    flex-wrap: wrap;
+    padding: 6px;
+  }
+
+  .cenz-form textarea {
+    flex-basis: 100%;
+    padding: 8px 10px;
+  }
+
+  .cenz-form .btn {
+    width: 100%;
+  }
+
+  .project-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .project-card {
+    min-height: 0;
+  }
 }

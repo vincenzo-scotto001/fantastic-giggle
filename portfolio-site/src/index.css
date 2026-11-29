@@ -1,14 +1,388 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #697565;
+/* =============================================================================
+   Design system: olive & butter
+   Olive owns the opening band and the footer of every page; butter owns the
+   working surfaces in between; tomato is kept for primary actions and winners.
+   ============================================================================= */
+
+:root {
+  /* olive: opening band, footer */
+  --olive-950: #262e12;
+  --olive-900: #323c18;
+  --olive: #3e4a1e;
+  --olive-700: #55642b;
+  --on-olive: #fbf3d4;
+  --on-olive-muted: #d6dbb6;
+  --olive-hairline: rgba(251, 243, 212, 0.2);
+
+  /* butter: working surfaces */
+  --butter: #ffde6b;
+  --butter-300: #ffe995;
+  --butter-200: #fff2bd;
+  --butter-100: #fbecb3;
+  --butter-50: #fff6d6;
+  --butter-line: #e2c24f;
+  --butter-hairline: #ecd68a;
+
+  /* tomato: actions and winners */
+  --tomato: #c93b22;
+  --tomato-700: #a92f19;
+  --on-tomato: #ffffff;
+
+  /* ink */
+  --ink: #1d2010;
+  --ink-muted: #4f4720;
+
+  /* type */
+  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* shape and depth */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(29, 32, 16, 0.06), 0 10px 26px -8px rgba(29, 32, 16, 0.18);
+  --shadow-raised: 0 2px 4px rgba(29, 32, 16, 0.08), 0 22px 44px -14px rgba(29, 32, 16, 0.34);
+
+  /* layout */
+  --container: 1240px;
+  --gutter: clamp(20px, 5vw, 72px);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --focus-ring: var(--ink);
+  color-scheme: light;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--olive-700) var(--butter-100);
+}
+
+body {
+  margin: 0;
+  background: var(--butter-100);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Controls carry their own pressed and focus states; the default grey tap flash fights the palette. */
+a,
+button,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+textarea,
+input {
+  caret-color: var(--tomato);
+}
+
+/* ---- browser surfaces ------------------------------------------------------ */
+
+::selection {
+  background: var(--butter);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--butter-100);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--olive-700);
+  border: 3px solid var(--butter-100);
+  border-radius: var(--r-pill);
+}
+
+::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+/* ---- olive regions ---------------------------------------------------------- */
+
+.on-olive {
+  background: var(--olive);
+  color: var(--on-olive);
+  --focus-ring: var(--butter);
+}
+
+.on-olive ::-webkit-scrollbar-track {
+  background: var(--olive);
+}
+
+main:focus {
+  outline: none;
+}
+
+/* ---- layout ------------------------------------------------------------------- */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.section {
+  padding: clamp(56px, 8vw, 96px) 0;
+}
+
+.page-head {
+  padding: clamp(40px, 6vw, 72px) 0 clamp(48px, 7vw, 88px);
+}
+
+.page-head h1,
+.display {
+  font-size: clamp(40px, 5.2vw, 62px);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+  font-weight: 680;
+}
+
+.lede {
+  margin-top: 20px;
+  font-size: clamp(17px, 1.5vw, 19px);
+  line-height: 1.55;
+  max-width: 46ch;
+}
+
+.on-olive .lede {
+  color: var(--on-olive-muted);
+}
+
+.section-title {
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--r-sm);
+  background: var(--butter);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.2s var(--ease-out);
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+/* ---- buttons ------------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease-out), border-color 0.18s var(--ease-out),
+    color 0.18s var(--ease-out), transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+/* A primary button is only ever disabled while it is working (Thinking…, Debate in progress…):
+   it stays solid and readable, one step darker, instead of fading to an off-palette tint. */
+.btn:disabled {
+  cursor: progress;
+}
+.btn svg {
+  flex: none;
+}
+
+.btn-primary {
+  background: var(--tomato);
+  color: var(--on-tomato);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 14px -6px rgba(169, 47, 25, 0.6);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--tomato-700);
+}
+.btn-primary:disabled {
+  background: var(--tomato-700);
+  box-shadow: none;
+}
+
+.btn-outline {
+  border-color: rgba(29, 32, 16, 0.28);
+  color: var(--ink);
+  background: transparent;
+}
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: rgba(29, 32, 16, 0.04);
+}
+
+.on-olive .btn-outline {
+  border-color: rgba(251, 243, 212, 0.45);
+  color: var(--on-olive);
+}
+.on-olive .btn-outline:hover:not(:disabled) {
+  border-color: var(--on-olive);
+  background: rgba(251, 243, 212, 0.08);
+}
+
+.btn-sm {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+/* ---- text links with an arrow ------------------------------------------------- */
+
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.arrow-link svg {
+  transition: transform 0.2s var(--ease-out);
+}
+.arrow-link:hover {
+  text-decoration: underline;
+}
+.arrow-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ---- three-dot loader (CenzGPT, Council) --------------------------------------- */
+
+.dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  animation: dot-hop 1.2s var(--ease-out) infinite;
+}
+
+.dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes dot-hop {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  35% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+/* ---- motion preference -------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

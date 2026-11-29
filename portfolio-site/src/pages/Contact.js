@@ -1,49 +1,44 @@
 import React from 'react';
+import Icon from '../components/Icon';
+import { LINKS } from '../data/links';
 import '../styles/Contact.css';
-
-const contacts = [
-  {
-    id: 1,
-    name: "LinkedIn",
-    url: "https://www.linkedin.com/in/vincenzo-s-560938159/",
-    description: "Connect with me on LinkedIn"
-  },
-  {
-    id: 2,
-    name: "GitHub",
-    url: "https://github.com/vincenzo-scotto001",
-    description: "Check out my projects on GitHub"
-  },
-  {
-    id: 3,
-    name: "Medium",
-    url: "https://medium.com/@vincenzo.scotto001",
-    description: "Read my articles on Medium"
-  },
-  {
-    id: 4,
-    name: "Email",
-    url: "mailto:vincenzo.scotto001@gmail.com",
-    description: "Send me an email"
-  },
-
-];
 
 function Contact() {
   return (
-    <div className="contact-container">
-      <h1>Contact Me</h1>
-      <div className="contact-list">
-        {contacts.map((contact) => (
-          <div key={contact.id} className="contact-item">
-            <h2>{contact.name}</h2>
-            <p>{contact.description}</p>
-            <a href={contact.url} target="_blank" rel="noopener noreferrer" className="contact-link">
-              Go to {contact.name}
-            </a>
-          </div>
-        ))}
-      </div>
+    <div className="contact-page">
+      <section className="page-head on-olive">
+        <div className="container">
+          <h1>Contact me</h1>
+          <p className="lede">The best ways to reach me, or to follow what I build next.</p>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <ul className="contact-list">
+            {LINKS.map((contact) => (
+              <li key={contact.id}>
+                <a
+                  className="contact-row"
+                  href={contact.url}
+                  target={contact.id === 'email' ? undefined : '_blank'}
+                  rel={contact.id === 'email' ? undefined : 'noopener noreferrer'}
+                >
+                  <span className="contact-icon">
+                    <Icon name={contact.icon} size={22} />
+                  </span>
+                  <span className="contact-text">
+                    <strong>{contact.name}</strong>
+                    <span>{contact.description}</span>
+                  </span>
+                  <span className="contact-handle num">{contact.handle}</span>
+                  <Icon name="arrowUpRight" size={20} className="contact-arrow" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </div>
   );
 }

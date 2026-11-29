@@ -1,0 +1,58 @@
+.chip-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.chip {
+  position: absolute;
+  top: -60px;
+  filter: drop-shadow(0 6px 6px rgba(29, 32, 16, 0.28));
+  animation-name: chip-fall;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.75, 1);
+  animation-fill-mode: both;
+}
+
+@keyframes chip-fall {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift), calc(100vh + 120px), 0) rotate(var(--spin));
+  }
+}
+
+.chip-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  padding: 12px 18px;
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--butter-50);
+  font-size: 15px;
+  box-shadow: var(--shadow-raised);
+  transform: translateX(-50%);
+  animation: toast-in 0.5s var(--ease-spring) both, toast-out 0.4s var(--ease-out) 3.1s both;
+}
+
+.chip-toast strong {
+  color: var(--butter);
+  margin-right: 4px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.96);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}

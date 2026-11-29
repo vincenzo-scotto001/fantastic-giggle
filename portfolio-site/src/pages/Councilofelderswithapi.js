@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import CouncilDebateService, { isAbortError } from '../pages/councilService';
 import { ELDERS } from '../data/elders';
+import ElderAvatar from '../components/council/ElderAvatar';
+import Verdict from '../components/council/Verdict';
+import Leaderboard, { standingRowId } from '../components/council/Leaderboard';
+import Roster from '../components/council/Roster';
 import '../styles/CouncilOfElders.css';
+
+const MAX_QUESTION = 500;
 
 const LEADERBOARD_POLL_MS = 30000;
 
@@ -15,6 +21,7 @@ const CouncilOfEldersWithAPI = () => {
   // State management
   const [eldersList, setEldersList] = useState(ELDERS);
   const [question, setQuestion] = useState('');
+  const [askHint, setAskHint] = useState(false);
   const [debateMessages, setDebateMessages] = useState([]);
   const [selectedElders, setSelectedElders] = useState([]);
   const [isDebating, setIsDebating] = useState(false);
@@ -27,11 +34,8 @@ const CouncilOfEldersWithAPI = () => {
   const [votingDetails, setVotingDetails] = useState(null);
   const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState(true);
 
-  // Collapsible state
-  const [eldersCollapsed, setEldersCollapsed] = useState(true);
-  const [leaderboardCollapsed, setLeaderboardCollapsed] = useState(true);
-
   const debateContainerRef = useRef(null);
+  const verdictRef = useRef(null);
   const timerIntervalRef = useRef(null);
   const abortRef = useRef(null); // non-null while a debate is running
 
@@ -97,9 +101,12 @@ const CouncilOfEldersWithAPI = () => {
     if (abortRef.current) return; // a debate is already running
     const asked = question.trim();
     if (!asked) {
-      alert('Please enter a question for the council');
+      setAskHint(true);
+      const field = document.getElementById('council-question');
+      if (field) field.focus();
       return;
     }
+    setAskHint(false);
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -167,8 +174,13 @@ const CouncilOfEldersWithAPI = () => {
             setPointsAwarded(Boolean(votingResult.pointsAwarded));
             setShowResults(true);
 
-            // Refresh the standings in the background; no need to wait for it.
-            if (votingResult.pointsAwarded) fetchLeaderboard();
+            // Show the point straight away, then refresh the standings from the server.
+            if (votingResult.pointsAwarded) {
+              setEldersList((prev) =>
+                prev.map((elder) => (elder.id === winner.id ? { ...elder, points: (elder.points || 0) + 1 } : elder))
+              );
+              fetchLeaderboard();
+            }
           },
         },
         controller.signal
@@ -182,7 +194,7 @@ const CouncilOfEldersWithAPI = () => {
         addSystemMessage('The debate was interrupted: one of the elders lost their voice. Please ask again.');
       } else {
         console.error('Debate error:', error);
-        alert('An error occurred during the debate. Please try again.');
+        addSystemMessage('Something went wrong during the debate. Please try again.');
       }
     } finally {
       stopTimer();
@@ -202,12 +214,23 @@ const CouncilOfEldersWithAPI = () => {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Auto-scroll debate container
+  // Keep the newest message in view inside the transcript.
   useEffect(() => {
     if (debateContainerRef.current) {
       debateContainerRef.current.scrollTop = debateContainerRef.current.scrollHeight;
     }
   }, [debateMessages, typingElder]);
+
+  // When the verdict lands, bring it into view and move focus to it.
+  useEffect(() => {
+    if (!showResults || !verdictRef.current) return;
+    const node = verdictRef.current;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof node.scrollIntoView === 'function') {
+      node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+    node.focus({ preventScroll: true });
+  }, [showResults]);
 
   // Handle Enter key submission (onKeyPress is deprecated; onKeyDown replaces it)
   const handleKeyDown = (e) => {
@@ -217,181 +240,188 @@ const CouncilOfEldersWithAPI = () => {
     }
   };
 
+  const selectedIds = useMemo(() => new Set(selectedElders.map((elder) => elder.id)), [selectedElders]);
+
+  // Number each elder message so the transcript can mark where round 2 begins.
+  const councilSize = selectedElders.length || 7;
+  let elderTurn = 0;
+  const transcript = debateMessages.map((msg, index) => {
+    if (msg.type !== 'elder') return { msg, index, round: null };
+    elderTurn += 1;
+    return { msg, index, round: elderTurn === 1 ? 1 : elderTurn === councilSize + 1 ? 2 : null };
+  });
+
+  const winnerId = showResults && winningAnswer ? winningAnswer.id : null;
+  const landedId = pointsAwarded ? winnerId : null;
+
+  // The "+1 point" pill takes the visitor to the row where the point landed
+  // (on phones the standings sit far below the verdict).
+  const showStandings = () => {
+    if (landedId == null) return;
+    const row = document.getElementById(standingRowId(landedId));
+    if (!row) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof row.scrollIntoView === 'function') {
+      row.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    }
+    row.focus({ preventScroll: true });
+  };
+
   return (
-    <div className="council-container">
-      {/* Collapsible Elders Panel */}
-      <div className={`elders-panel ${eldersCollapsed ? 'collapsed' : ''}`}>
-        <h2 onClick={() => setEldersCollapsed(!eldersCollapsed)}>
-          The Council of Elders
-        </h2>
-        <div className="elders-table-container">
-          <table className="elders-table">
-            <thead>
-              <tr>
-                <th>Elder</th>
-                <th>Personality</th>
-              </tr>
-            </thead>
-            <tbody>
-              {eldersList.map(elder => (
-                <tr key={elder.id} className={selectedElders.some(e => e.id === elder.id) ? 'selected' : ''}>
-                  <td className="elder-name">{elder.name}</td>
-                  <td className="elder-description">{elder.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div className="council-page">
+      <section className="page-head on-olive council-head">
+        <div className="container council-head-grid">
+          <div>
+            <h1>The Council of Elders</h1>
+            <p className="lede">
+              Ask a question. Seven of {eldersList.length} AI elders are drawn at random, argue for two rounds, write
+              their final answers and vote for the best one. The winner earns a point in the Global Standings.
+            </p>
+          </div>
 
-      {/* Main Debate Panel */}
-      <div className="debate-panel">
-        <h2 className={isDebating ? 'debate-active' : ''}>
-          Council Debate Chamber
-          {isDebating && <span style={{ marginLeft: '10px', fontSize: '14px' }}>
-            {formatTime(elapsedTime)}
-          </span>}
-        </h2>
-        
-        {/* Question Input */}
-        <div className="question-input-container">
-          <textarea
-            className="question-input"
-            placeholder="Ask the Council of Elders your question..."
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={handleKeyDown}
-            disabled={isDebating}
-            rows="3"
-          />
-          <button 
-            className="submit-button"
-            onClick={startDebate}
-            disabled={isDebating || !question.trim()}
+          <form
+            className="ask-card"
+            onSubmit={(event) => {
+              event.preventDefault();
+              startDebate();
+            }}
           >
-            {isDebating ? 'Debate in Progress...' : 'Submit to Council'}
-          </button>
+            <label htmlFor="council-question" className="ask-label">
+              Your question for the Council
+            </label>
+            <textarea
+              id="council-question"
+              className="question-input"
+              placeholder="Ask the Council of Elders your question..."
+              value={question}
+              maxLength={MAX_QUESTION}
+              onChange={(e) => {
+                setQuestion(e.target.value);
+                if (askHint) setAskHint(false);
+              }}
+              onKeyDown={handleKeyDown}
+              disabled={isDebating}
+              rows="3"
+            />
+            <p className={`ask-hint${askHint ? ' is-visible' : ''}`} aria-live="polite">
+              {askHint ? 'Type a question for the Council first.' : ''}
+            </p>
+            <div className="ask-foot">
+              <span className="ask-count num" aria-hidden="true">
+                {question.length}/{MAX_QUESTION}
+              </span>
+              <button type="submit" className="btn btn-primary" disabled={isDebating}>
+                {isDebating ? 'Debate in progress...' : 'Submit to Council'}
+              </button>
+            </div>
+          </form>
         </div>
+      </section>
 
-        {/* Debate Display */}
-        <div className="debate-container" ref={debateContainerRef}>
-          {debateMessages.length === 0 && !typingElder && (
-            <div className="debate-placeholder">
-              The council awaits your question...
-            </div>
-          )}
-          
-          {debateMessages.map((msg, index) => (
-            <div key={index} className={`debate-message ${msg.type}`}>
-              {msg.type === 'elder' && (
-                <>
-                  <div className="elder-avatar">
-                    {msg.elder.name.split(' ').map(word => word[0]).join('')}
-                  </div>
-                  <div className="message-content">
-                    <div className="elder-name-label">{msg.elder.name}</div>
-                    <div className="message-text">{msg.content}</div>
-                  </div>
-                </>
-              )}
-              {msg.type === 'system' && (
-                <div className="system-message">{msg.content}</div>
-              )}
-            </div>
-          ))}
-
-          {/* Typing indicator */}
-          {typingElder && (
-            <div className="typing-indicator">
-              <div className="elder-avatar">
-                {typingElder.name.split(' ').map(word => word[0]).join('')}
+      <section className="section council-body">
+        <div className="container council-grid">
+          <div className="council-main">
+            <section className="chamber" aria-labelledby="chamber-title">
+              <div className="chamber-head">
+                <h2 id="chamber-title">Council Debate Chamber</h2>
+                {isDebating && (
+                  <span className="live-tag is-active">
+                    <span className="live-dot" aria-hidden="true" />
+                    In session <span className="num">{formatTime(elapsedTime)}</span>
+                  </span>
+                )}
               </div>
-              <div className="typing-bubble">
-                <div className="typing-dot"></div>
-                <div className="typing-dot"></div>
-                <div className="typing-dot"></div>
+
+              <div className="debate-container" ref={debateContainerRef} role="log" aria-live="polite">
+                {debateMessages.length === 0 && !typingElder && (
+                  <div className="debate-placeholder">
+                    <p className="debate-placeholder-title">The council awaits your question...</p>
+                    <p>Seven elders will be drawn the moment you ask. Each speaks twice, then they vote.</p>
+                  </div>
+                )}
+
+                {transcript.map(({ msg, index, round }) => (
+                  <React.Fragment key={index}>
+                    {round && (
+                      <p className="round-marker">
+                        <span>Round {round}</span>
+                      </p>
+                    )}
+                    {msg.type === 'elder' ? (
+                      <div className="debate-message elder">
+                        <ElderAvatar elder={msg.elder} />
+                        <div className="message-content">
+                          <div className="elder-name-label">{msg.elder.name}</div>
+                          <p className="message-text">{msg.content}</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="system-message">{msg.content}</p>
+                    )}
+                  </React.Fragment>
+                ))}
+
+                {typingElder && (
+                  <div className="typing-indicator">
+                    <ElderAvatar elder={typingElder} />
+                    <div className="typing-bubble">
+                      <span className="dots" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                      <span className="visually-hidden">{typingElder.name} is speaking</span>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          )}
+            </section>
 
-          {/* Results display */}
-          {showResults && winningAnswer && (
-            <div className="debate-results">
-              <h3>Council Decision</h3>
-              <p>The winning argument was presented by <strong>{winningAnswer.name}</strong></p>
-              {votingDetails && (votingDetails.reasoning || votingDetails.votes?.[winningAnswer.name]) && (
-                <p className="voting-details">
-                  {votingDetails.reasoning}
-                  {votingDetails.votes?.[winningAnswer.name] && (
-                    <>
-                      {' '}Supported by: <strong>{votingDetails.votes[winningAnswer.name].join(', ')}</strong>
-                    </>
-                  )}
-                </p>
-              )}
-              {finalAnswer && (
-                <div className="final-answer">
-                  <h4>Final Answer:</h4>
-                  <p>{finalAnswer}</p>
-                </div>
-              )}
-              {pointsAwarded && (
-                <p className="points-awarded">+1 point awarded to {winningAnswer.name}</p>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+            {showResults && winningAnswer && votingDetails && (
+              <Verdict
+                ref={verdictRef}
+                result={votingDetails}
+                winner={winningAnswer}
+                finalAnswer={finalAnswer}
+                pointsAwarded={pointsAwarded}
+                council={selectedElders}
+                onShowStandings={showStandings}
+              />
+            )}
+          </div>
 
-      {/* Collapsible Leaderboard Panel */}
-      <div className={`leaderboard-panel ${leaderboardCollapsed ? 'collapsed' : ''}`}>
-        <h2 onClick={() => setLeaderboardCollapsed(!leaderboardCollapsed)}>
-          Global Standings
-          {!isLoadingLeaderboard && (
-            <span style={{ fontSize: '12px', marginLeft: '10px', color: '#718096' }}>
-              (Live)
-            </span>
-          )}
-        </h2>
-        <div className="leaderboard-container">
-          {isLoadingLeaderboard ? (
-            <div style={{ padding: '20px', textAlign: 'center', color: '#718096' }}>
-              Loading leaderboard...
-            </div>
-          ) : (
-            <>
-              <table className="leaderboard-table">
-                <thead>
-                  <tr>
-                    <th>Rank</th>
-                    <th>Elder</th>
-                    <th>Points</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {leaderboard.slice(0, 15).map((elder, index) => (
-                    <tr key={elder.id} className={index < 3 ? `rank-${index + 1}` : ''}>
-                      <td className="rank">
-                        {index === 0 && '🥇'}
-                        {index === 1 && '🥈'}
-                        {index === 2 && '🥉'}
-                        {index > 2 && index + 1}
-                      </td>
-                      <td className="leader-name">{elder.name}</td>
-                      <td className="points">{elder.points}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {leaderboard.length > 15 && (
-                <div className="leaderboard-more">
-                  ... and {leaderboard.length - 15} more
-                </div>
+          <aside className="council-side" aria-label="Council details">
+            <section className="side-card" aria-labelledby="sitting-title">
+              <div className="side-card-head">
+                <h2 id="sitting-title">This debate's council</h2>
+              </div>
+              {selectedElders.length === 0 ? (
+                <p className="side-empty">Seven elders will be drawn when you ask a question.</p>
+              ) : (
+                <ul className="sitting-list">
+                  {selectedElders.map((elder) => {
+                    const speaking = typingElder && typingElder.id === elder.id;
+                    return (
+                      <li
+                        key={elder.id}
+                        className={`${speaking ? 'is-speaking' : ''}${winnerId === elder.id ? ' is-winner' : ''}`}
+                      >
+                        <ElderAvatar elder={elder} size="sm" />
+                        <span>{elder.name}</span>
+                        {speaking && <span className="sitting-state">speaking</span>}
+                        {winnerId === elder.id && <span className="winner-tag">Winner</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
-            </>
-          )}
+            </section>
+
+            <Leaderboard leaderboard={leaderboard} isLoading={isLoadingLeaderboard} landedId={landedId} />
+            <Roster elders={eldersList} selectedIds={selectedIds} />
+          </aside>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
