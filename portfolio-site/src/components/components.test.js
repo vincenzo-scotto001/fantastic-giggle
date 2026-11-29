@@ -25,6 +25,17 @@ describe('CenzGPT', () => {
     expect(screen.getByLabelText(/your question for cenzgpt/i)).toHaveValue('');
   });
 
+  test('formats the answer: bold and lists instead of raw asterisks', async () => {
+    global.fetch = jest.fn(async () =>
+      reply(200, { result: 'He has built:\n- **StackTrack**, a tracker\n- **Oden**, a security system' })
+    );
+    const { container } = render(<CenzGPT />);
+    fireEvent.click(screen.getByRole('button', { name: 'What has he built?' }));
+    expect(await screen.findByText('StackTrack')).toHaveProperty('tagName', 'STRONG');
+    expect(container.querySelectorAll('.cenz-reply li')).toHaveLength(2);
+    expect(container.querySelector('.cenz-reply').textContent).not.toMatch(/\*/);
+  });
+
   test('a suggested question is asked straight away', async () => {
     global.fetch = jest.fn(async () => reply(200, { result: 'Lots of things.' }));
     render(<CenzGPT />);

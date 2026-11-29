@@ -158,3 +158,25 @@ test('the awarded point lands on the winner\'s leaderboard row', async () => {
   expect(row).toHaveClass('is-landed');
   expect(row).toHaveFocus();
 });
+
+test('debate messages and the Council’s answer render **bold** as bold, not asterisks', async () => {
+  mockOrchestrate = jest.fn(async (question, callbacks) => {
+    callbacks.onCouncilSelected(council);
+    callbacks.onElderSpeak(council[0], 'The Hoarder is wrong. **New Zealand wins**, obviously.');
+    await callbacks.onDebateComplete({
+      winner: council[0].name,
+      winnerId: council[0].id,
+      votes: {},
+      summary: '**Spain is the best country!** Sunny beaches and late nights.',
+      reasoning: 'Won 4 of 7 votes.',
+      pointsAwarded: false,
+    });
+  });
+  const { container } = render(<CouncilOfEldersWithAPI />);
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  ask('What is the best country?');
+  expect(await screen.findByText('Spain is the best country!')).toHaveProperty('tagName', 'STRONG');
+  expect(screen.getByText('New Zealand wins')).toHaveProperty('tagName', 'STRONG');
+  expect(container.querySelector('.debate-container').textContent).not.toMatch(/\*\*/);
+  expect(container.querySelector('.verdict-answer').textContent).not.toMatch(/\*\*/);
+});

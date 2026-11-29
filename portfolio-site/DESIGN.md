@@ -315,6 +315,7 @@ Three tinted families and an olive-black ink; no greys anywhere, every neutral i
 - **Body** (400, 16px, 1.55): running text, max 62-68ch in long answers. Body Small (15px) carries card descriptions and meta.
 - **Label** (600, 15px): buttons and field labels. **Label Caps** (600, 12px, 0.04-0.08em, uppercase): round markers inside the debate log and table column heads only.
 - **Data** (Geist Mono, tabular numerals): dates on the CV, tallies, vote counts, ranks, points, elapsed time, character counts, contact handles.
+- **Formatted model output** (`RichText`): CenzGPT replies and the Council's messages, answers and ballot reasons render the Markdown that models write as real elements, never as HTML. **Bold** is 650 in the surrounding colour, *italic* is the face's italic, lists sit 1.3em in with olive-700 markers, a `#` heading shows as a bold line, and inline `code` is mono on a faint ink tint (the one place mono stands for code rather than data). Links are kept only for http(s) and mailto, underlined in the surrounding colour. Block spacing is 0.65em, and size, colour and line height come from wherever the text sits.
 
 ### Named Rules
 **The Mono Is Data Rule.** Geist Mono is applied through the data style and only to values a visitor might compare or count. Never set prose, headings or buttons in mono.

@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import ElderAvatar from './ElderAvatar';
 import Icon from '../Icon';
+import RichText from '../RichText';
 import PokerChip from '../PokerChip';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -62,7 +63,7 @@ const Verdict = forwardRef(function Verdict(
           </span>
         </p>
         <blockquote className="verdict-answer">
-          <p>{finalAnswer}</p>
+          <RichText text={finalAnswer} />
         </blockquote>
         {(result.reasoning || supporters) && (
           <p className="voting-details">
@@ -114,7 +115,9 @@ const Verdict = forwardRef(function Verdict(
                       {ballot.reason ? (
                         <>
                           {': '}
-                          <q>{ballot.reason}</q>
+                          <q>
+                            <RichText inline text={ballot.reason} />
+                          </q>
                         </>
                       ) : null}
                     </li>
@@ -145,13 +148,19 @@ const Verdict = forwardRef(function Verdict(
                     {closing.id === winner.id && <span className="winner-tag">Winner</span>}
                     <span className="answer-votes num">{plural(votes, 'vote')}</span>
                   </div>
-                  <p className="answer-text">{closing.answer}</p>
+                  <RichText className="answer-text" text={closing.answer} />
                   {backers.length > 0 && (
                     <ul className="ballot-list">
                       {backers.map((ballot) => (
                         <li key={ballot.voterId}>
                           <strong>{ballot.voter}</strong>
-                          {ballot.reason ? <q>{ballot.reason}</q> : ' voted for this answer'}
+                          {ballot.reason ? (
+                            <q>
+                              <RichText inline text={ballot.reason} />
+                            </q>
+                          ) : (
+                            ' voted for this answer'
+                          )}
                         </li>
                       ))}
                     </ul>

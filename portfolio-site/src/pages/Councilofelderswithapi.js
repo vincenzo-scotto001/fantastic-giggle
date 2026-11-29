@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import CouncilDebateService, { isAbortError } from '../pages/councilService';
 import { ELDERS } from '../data/elders';
 import ElderAvatar from '../components/council/ElderAvatar';
+import RichText from '../components/RichText';
 import Verdict from '../components/council/Verdict';
 import Leaderboard, { standingRowId } from '../components/council/Leaderboard';
 import Roster from '../components/council/Roster';
@@ -352,7 +353,7 @@ const CouncilOfEldersWithAPI = () => {
                         <ElderAvatar elder={msg.elder} />
                         <div className="message-content">
                           <div className="elder-name-label">{msg.elder.name}</div>
-                          <p className="message-text">{msg.content}</p>
+                          <RichText className="message-text" text={msg.content} />
                         </div>
                       </div>
                     ) : (

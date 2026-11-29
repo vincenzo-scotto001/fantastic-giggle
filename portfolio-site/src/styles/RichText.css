@@ -1,0 +1,46 @@
+/* Formatted model output (CenzGPT replies, the Council's messages and answers).
+   Inherits size, colour and line height from wherever it is placed. */
+
+.rich-text > * + * {
+  margin-top: 0.65em;
+}
+
+.rich-text strong {
+  font-weight: 650;
+}
+
+.rich-text ul,
+.rich-text ol {
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+.rich-text ul {
+  list-style: disc;
+}
+
+.rich-text ol {
+  list-style: decimal;
+}
+
+.rich-text li + li {
+  margin-top: 0.3em;
+}
+
+.rich-text li::marker {
+  color: var(--olive-700);
+}
+
+.rich-text code {
+  padding: 0.05em 0.35em;
+  border-radius: var(--r-sm);
+  background: rgba(29, 32, 16, 0.07);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.rich-text a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

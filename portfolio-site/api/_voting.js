@@ -44,7 +44,8 @@ ${transcriptText}
 
 Now give your FINAL ANSWER to the visitor in 2-3 sentences, speaking directly to them in your own voice.
 The council will vote on which elder's final answer to give them, so actually answer the question.
-No attacks on other elders this time and no hedging.`,
+No attacks on other elders this time and no hedging.
+Write plain sentences: no Markdown, so no asterisks, bold, bullet points or headings.`,
         },
       ],
       temperature: 0.8,
@@ -80,7 +81,7 @@ ${list}
 Vote for the ONE answer that would best serve the visitor. Judge it through your own personality and values,
 but remember you are choosing the answer they will actually receive.
 
-Respond with JSON only, in this format: {"choice": "<letter>", "reason": "<one short sentence, in character>"}`,
+Respond with JSON only, in this format: {"choice": "<letter>", "reason": "<one short plain sentence, in character, no Markdown>"}`,
         },
       ],
       temperature: 0.4,
