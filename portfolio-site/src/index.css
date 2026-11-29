@@ -286,12 +286,11 @@ main:focus {
   color: var(--on-tomato);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 14px -6px rgba(169, 47, 25, 0.6);
 }
-.btn-primary:hover:not(:disabled) {
-  background: var(--tomato-700);
-}
-.btn-primary:disabled {
+.btn-primary:disabled,
+.btn-primary[aria-disabled='true'] {
   background: var(--tomato-700);
   box-shadow: none;
+  cursor: progress;
 }
 
 .btn-outline {
@@ -299,18 +298,28 @@ main:focus {
   color: var(--ink);
   background: transparent;
 }
-.btn-outline:hover:not(:disabled) {
-  border-color: var(--ink);
-  background: rgba(29, 32, 16, 0.04);
-}
+
 
 .on-olive .btn-outline {
   border-color: rgba(251, 243, 212, 0.45);
   color: var(--on-olive);
 }
-.on-olive .btn-outline:hover:not(:disabled) {
-  border-color: var(--on-olive);
-  background: rgba(251, 243, 212, 0.08);
+
+
+/* Hover fills only where a pointer can hover: after a tap on a phone, a button
+   would otherwise keep its hover fill, which for the primary is the busy fill. */
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled):not([aria-disabled='true']) {
+    background: var(--tomato-700);
+  }
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: rgba(29, 32, 16, 0.04);
+  }
+  .on-olive .btn-outline:hover:not(:disabled) {
+    border-color: var(--on-olive);
+    background: rgba(251, 243, 212, 0.08);
+  }
 }
 
 .btn-sm {

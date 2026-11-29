@@ -1,0 +1,139 @@
+/* ---- 404: the message on olive, the slot machine beside it ------------------------- */
+
+.not-found {
+  padding: clamp(40px, 6vw, 72px) 0 clamp(64px, 8vw, 104px);
+}
+
+.not-found-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 88px);
+  align-items: center;
+}
+
+.not-found-title {
+  max-width: 12ch;
+}
+
+.not-found-intro .lede {
+  max-width: 42ch;
+}
+
+.not-found-path {
+  padding: 1px 7px;
+  border-radius: var(--r-sm);
+  background: rgba(251, 243, 212, 0.1);
+  color: var(--on-olive);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+@media (max-width: 900px) {
+  .not-found-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}
+
+@media (max-width: 560px) {
+  .not-found-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---- where to next: the site's pages, on butter ------------------------------------ */
+
+.destination-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 28px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--butter-line);
+  list-style: none;
+}
+
+.destination-list li + li {
+  border-left: 1px solid var(--butter-hairline);
+}
+
+.destination {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  height: 100%;
+  padding: 22px 24px 24px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.18s var(--ease-out);
+}
+
+.destination-list li:first-child .destination {
+  padding-left: 0;
+}
+
+.destination:hover {
+  background: rgba(255, 222, 107, 0.35);
+}
+
+.destination-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.destination-name svg {
+  transition: transform 0.2s var(--ease-out);
+}
+
+.destination:hover .destination-name svg {
+  transform: translateX(3px);
+}
+
+.destination-line {
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .destination-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .destination-list li:nth-child(3) {
+    border-left: 0;
+  }
+
+  .destination-list li:nth-child(n + 3) {
+    border-top: 1px solid var(--butter-hairline);
+  }
+
+  .destination-list li:nth-child(odd) .destination {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .destination-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .destination-list li + li {
+    border-left: 0;
+    border-top: 1px solid var(--butter-hairline);
+  }
+
+  .destination {
+    padding: 18px 0;
+  }
+}
