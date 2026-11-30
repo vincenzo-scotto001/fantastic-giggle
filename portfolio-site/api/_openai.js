@@ -117,17 +117,9 @@ async function chat({ model = DEFAULT_MODEL, ...params }) {
   }
 }
 
-// Returns the embedding vector (array of numbers). Embeddings stay on
-// text-embedding-3-large: the chatbot's Pinecone index was built with it, and
-// vectors from a different model would not match.
-async function embed(input, model = 'text-embedding-3-large') {
-  const response = await post('/embeddings', { input, model });
-  return response.data.data[0].embedding;
-}
-
 // Compact, loggable description of an upstream error.
 function describeError(error) {
   return (error.response && error.response.data) || error.message;
 }
 
-module.exports = { chat, embed, describeError, DEFAULT_MODEL };
+module.exports = { chat, describeError, DEFAULT_MODEL };

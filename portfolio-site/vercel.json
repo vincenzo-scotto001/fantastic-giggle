@@ -1,7 +1,8 @@
 {
   "version": 2,
   "functions": {
-    "api/council.js": { "maxDuration": 60 }
+    "api/council.js": { "maxDuration": 60 },
+    "api/index_2.js": { "includeFiles": "knowledge/**" }
   },
   "crons": [
     { "path": "/api/keepalive", "schedule": "23 14 * * *" }

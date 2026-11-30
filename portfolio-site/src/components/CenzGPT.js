@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
 import RichText from './RichText';
 
-// CenzGPT: a chatbot that answers questions about Vincenzo (RAG over his
-// background). Answers appear inside the card, right where the question was asked.
+// CenzGPT: a chatbot that answers questions about Vincenzo from his wiki
+// (knowledge/*.md). Answers appear inside the card, right where the question was asked.
 export const SUGGESTIONS = ['Where did Vincenzo study?', 'What did he work on at DuPont?', 'What has he built?'];
 
 const MAX_LENGTH = 1000;

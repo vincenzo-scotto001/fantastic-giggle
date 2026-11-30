@@ -107,12 +107,6 @@ test('OPENAI_MODEL and OPENAI_REASONING_EFFORT override the defaults; an explici
   assert.equal(payloads[1].payload.model, 'gpt-6.1-sol');
 });
 
-test('embeddings keep using text-embedding-3-large (the Pinecone index depends on it)', async () => {
-  const { openai, payloads } = setup(() => ({ data: { data: [{ embedding: [0.1, 0.2] }] } }));
-  assert.deepEqual(await openai.embed('hello'), [0.1, 0.2]);
-  assert.deepEqual(payloads[0], { path: '/embeddings', payload: { input: 'hello', model: 'text-embedding-3-large' } });
-});
-
 test('an empty completion comes back as an empty string (callers fall back), a malformed one throws', async () => {
   let { openai } = setup(() => reply(''));
   assert.equal(await openai.chat({ messages: [] }), '');
