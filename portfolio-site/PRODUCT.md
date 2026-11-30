@@ -20,7 +20,7 @@ Success means a visitor **tries the demos** (CenzGPT and the Council of Elders) 
 
 The site is its own evidence: instead of describing AI work, it lets visitors use two working AI products Vincenzo built himself.
 
-- **CenzGPT**: a chatbot that answers questions about Vincenzo using retrieval over his own background (OpenAI + Pinecone).
+- **CenzGPT**: a chatbot that answers questions about Vincenzo from a small wiki of facts he wrote (`knowledge/*.md`, sent whole with every question; OpenAI).
 - **The Council of Elders**: a multi-agent debate. Seven randomly chosen AI "elders" with distinct, irreverent personalities argue over the visitor's question for two rounds, each writes a final answer, and they vote anonymously for the best one; the winning elder earns a point on a public leaderboard.
 
 A static résumé page could not truthfully claim either.
@@ -35,7 +35,7 @@ A static résumé page could not truthfully claim either.
 
 ## Capabilities and Constraints
 
-- Stack (existing): React 18 with Create React App and react-router 6, deployed on Vercel; serverless API in `api/`; Supabase (Postgres) for the leaderboard, debate history, chatbot log and rate limits; OpenAI (`gpt-6.1-terra`) for all chat; Pinecone for CenzGPT retrieval.
+- Stack (existing): React 18 with Create React App and react-router 6, deployed on Vercel; serverless API in `api/`; Supabase (Postgres) for the leaderboard, debate history, chatbot log and rate limits; OpenAI (`gpt-6.1-terra`) for all chat; CenzGPT's facts live in `knowledge/` (no vector database).
 - Council: roster of 29 elders (ids 1-29, names and descriptions in `src/data/elders.js`, mirrored server-side in `api/_elders.js`); 7 elders per debate, server-picked; 2 rounds; real anonymized voting with runoff.
 - Inputs: questions up to 500 characters (Council) and 1000 characters (CenzGPT).
 - Terminology to keep: "CenzGPT", "The Council of Elders", "elders", "Global Standings".
